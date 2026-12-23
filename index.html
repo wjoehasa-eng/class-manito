@@ -8,7 +8,7 @@
 <title>우리 반 마니또 🎁</title>
 <style>
 /* =====================================================================
- *  우리 반 마니또 — 스타일 (단일 파일, 외부 요청 없음)
+ *  우리 반 마니또 v2 — 스타일 (단일 파일, 외부 요청 없음)
  * ===================================================================== */
 :root{
   --cream:#FFF7EC; --cream-2:#FFF1E0; --ink:#2B2A3A; --ink-soft:#6B6880;
@@ -264,7 +264,7 @@ table.data .arrow{ color: var(--coral); font-weight: 900; }
 .deed-item-line span{ flex: 1; }
 
 /* ---------- 선행 기록 화면 (학생용 QR / 미리보기) ---------- */
-.deed-main{ flex: 1; width: 100%; max-width: 780px; margin: 0 auto; padding: 6px clamp(14px, 4vw, 28px) 130px; }
+.deed-main{ flex: 1; width: 100%; max-width: 780px; margin: 0 auto; padding: 6px clamp(14px, 4vw, 28px) 150px; }
 .deed-card{ background: #fff; border-radius: 26px; box-shadow: var(--shadow); padding: clamp(16px, 4vw, 26px); border: 2px solid #FFE9CC; margin-bottom: 16px; }
 .deed-step-badge{ display: inline-flex; align-items: center; gap: 6px; background: #FFEFD9; color: #A4670E; font-weight: 900; font-size: 13px; padding: 4px 12px; border-radius: 999px; }
 .deed-card h2{ margin: 10px 0 6px; font-size: clamp(20px, 5vw, 26px); font-weight: 900; line-height: 1.3; }
@@ -320,23 +320,332 @@ table.data .arrow{ color: var(--coral); font-weight: 900; }
 /* ---------- 인쇄 ---------- */
 #printArea{ display: none; }
 @media print{
-  body{ background: #fff !important; }
-  body > *{ visibility: hidden !important; }
-  #printArea, #printArea *{ visibility: visible !important; }
-  #printArea{ display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 24px 28px; color: #111; font-size: 13px; }
+  body{ background: #fff !important; overflow: visible !important; }
+  body > :not(#printArea){ display: none !important; }
+  #printArea{ display: block !important; position: static; width: 100%; padding: 18px 22px; color: #111; font-size: 13px; }
   #printArea h1{ font-size: 22px; margin: 0 0 4px; }
   #printArea .print-meta{ color: #555; margin-bottom: 14px; font-size: 12px; }
   #printArea table{ width: 100%; border-collapse: collapse; }
   #printArea th, #printArea td{ border: 1px solid #999; padding: 6px 8px; text-align: left; }
   #printArea th{ background: #f3f3f3 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  #printArea .print-section{ page-break-inside: avoid; margin-bottom: 16px; }
+  #printArea .print-section{ page-break-inside: avoid; break-inside: avoid; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #ccc; }
   #printArea .print-deed-item{ margin: 3px 0 0 18px; }
+  #printArea .print-guess-line{ margin: 6px 0 0 18px; color: #4A36AD; font-weight: 700; }
   #printArea .print-qr svg{ width: 420px; height: 420px; }
 }
 
 /* ---------- 반응형 ---------- */
+
+/* ---------- 선행 기록: 오늘의 추측 투표 카드 ---------- */
+.deed-guess-card{
+  margin-top: 16px;
+  background: linear-gradient(180deg, #F4F0FF 0%, #FFFFFF 100%);
+  border: 2.5px solid #CFC3FF;
+  border-radius: 20px;
+  padding: 14px 16px;
+}
+.deed-guess-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom: 4px; }
+.deed-guess-badge{ display:inline-flex; align-items:center; gap:5px; background: var(--purple); color:#fff; font-weight:900; font-size:12px; padding:3px 10px; border-radius:999px; }
+.deed-guess-title{ margin: 6px 0 3px; font-weight:900; font-size:16.5px; color: var(--ink); }
+.deed-guess-sub{ margin:0 0 10px; color: var(--ink-soft); font-size:13.5px; font-weight:700; line-height:1.45; }
+.deed-guess-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.deed-guess-select{ flex:1; min-width:200px; min-height:50px; font-size:16px !important; font-weight:800 !important; border-color:#C7B8FF !important; border-radius:16px !important; padding:10px 14px !important; background:#fff !important; }
+.deed-guess-select:focus{ border-color: var(--purple) !important; box-shadow: 0 0 0 4px rgba(122,99,232,.18) !important; }
+.deed-guess-pill{ display:inline-flex; align-items:center; gap:6px; background: var(--purple-soft); color:#4A36AD; border:1.5px solid #B5A5F7; border-radius:999px; padding:5px 11px; font-size:13.5px; font-weight:900; margin-top:8px; }
+.deed-guess-pill button{ border:none; background: var(--purple); color:#fff; width:20px; height:20px; border-radius:50%; cursor:pointer; font-weight:900; font-size:12px; line-height:1; padding:0; }
+
+/* ---------- 선생님: 선행·추측 요약 및 의심 변천사 ---------- */
+.deed-kpi-strip{ display:grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap:10px; margin: 12px 0 4px; }
+.deed-kpi{ background:#FFF9F0; border:2px solid #F6E7D2; border-radius:16px; padding:10px 12px; text-align:center; }
+.deed-kpi b{ display:block; font-size:22px; font-weight:900; color: var(--coral-dark); line-height:1.15; }
+.deed-kpi span{ font-size:12.5px; font-weight:800; color: var(--ink-soft); }
+.deed-kpi.purple{ background: var(--purple-soft); border-color:#DCD3FF; }
+.deed-kpi.purple b{ color:#5740CC; }
+.guess-history-box{ margin-top:10px; background:#F6F3FF; border:1.5px solid #D9CEFF; border-radius:14px; padding:10px 12px; }
+.guess-history-title{ font-size:13px; font-weight:900; color:#4A36AD; margin-bottom:6px; }
+.guess-timeline{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.guess-chip{ display:inline-flex; align-items:center; gap:4px; background:#fff; border:1.5px solid #CFC3FF; color: var(--ink); border-radius:999px; padding:4px 10px; font-size:13px; font-weight:800; }
+.guess-chip .g-date{ font-size:11.5px; color: var(--ink-soft); font-weight:700; }
+.guess-chip.ok{ background:#E2F8EF; border-color:#35C28B; color:#0E6B47; }
+.guess-arrow{ color:#9B8CE0; font-weight:900; font-size:13px; }
+.guess-verdict{ display:inline-flex; align-items:center; gap:4px; margin-left:6px; font-size:12px; font-weight:900; padding:2px 8px; border-radius:999px; }
+.guess-verdict.ok{ background:#35C28B; color:#fff; }
+.guess-verdict.miss{ background:#FFE8E3; color:#C04032; }
+.guess-verdict.none{ background:#EEECE7; color:#77706A; }
+.pill.purple{ background: var(--purple-soft); color:#4A36AD; }
+.tab.tab-show{ background: linear-gradient(135deg,#FFF4D6,#FFE8E3); border-color:#F5C88B; color:#B4432F; }
+.tab.tab-show:hover{ filter: brightness(.98); }
+.tab.tab-show.active{ background: linear-gradient(135deg,#7A63E8,#FF7A6B); border-color: transparent; color:#fff; box-shadow: 0 4px 12px rgba(122,99,232,.3); }
+
+/* ---------- 선생님: 공개 쇼 런치 탭 ---------- */
+.show-hero{
+  background: radial-gradient(circle at 85% 20%, rgba(255,201,77,.28), transparent 45%),
+              linear-gradient(135deg, #272052 0%, #3B2E73 60%, #4E346E 100%);
+  color:#fff; border:none; border-radius:28px; padding: clamp(20px, 3vw, 30px);
+  box-shadow: 0 18px 36px rgba(39,32,82,.26);
+}
+.show-hero h2{ color:#fff; margin-bottom:6px; }
+.show-hero .hero-sub{ color: rgba(255,255,255,.82); font-weight:700; font-size:14.5px; margin:0 0 18px; line-height:1.5; }
+.show-ready-grid{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:18px; }
+.show-ready-tile{ background: rgba(255,255,255,.11); border:1.5px solid rgba(255,255,255,.16); border-radius:18px; padding:12px; text-align:center; }
+.show-ready-tile b{ display:block; font-size:24px; font-weight:900; color:#FFD76A; line-height:1.15; }
+.show-ready-tile span{ font-size:12.5px; font-weight:700; color: rgba(255,255,255,.85); }
+.show-launch-grid{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; }
+.show-launch-btn{
+  display:flex; flex-direction:column; align-items:flex-start; gap:6px;
+  border:2px solid rgba(255,255,255,.22); border-radius:22px; padding:16px 18px;
+  background: rgba(255,255,255,.1); color:#fff; cursor:pointer; text-align:left;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+}
+.show-launch-btn:hover{ transform: translateY(-3px); background: rgba(255,255,255,.18); border-color:#FFD76A; }
+.show-launch-btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+.show-launch-btn .sl-icon{ font-size:30px; line-height:1.1; }
+.show-launch-btn b{ font-size:17.5px; font-weight:900; color:#fff; }
+.show-launch-btn span{ font-size:13px; font-weight:600; color: rgba(255,255,255,.82); line-height:1.4; }
+.show-launch-btn.gold{ background: linear-gradient(135deg,#FFC94D,#FF8D6B); border-color: transparent; color:#3A2000; box-shadow: 0 8px 22px rgba(255,170,77,.35); }
+.show-launch-btn.gold b{ color:#2B1900; }
+.show-launch-btn.gold span{ color:#4E2F00; }
+.award-pick-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin-top:10px; }
+.award-pick-item{
+  display:flex; align-items:flex-start; gap:10px; padding:11px 13px;
+  background:#FFF9F0; border:2px solid #F2DFC4; border-radius:16px; cursor:pointer;
+  transition: border-color .12s, background .12s;
+}
+.award-pick-item.on{ border-color: var(--coral); background:#FFF5F1; }
+.award-pick-item.off-data{ opacity:.52; background:#F8F6F3; border-color:#E7E2DC; }
+.award-pick-item input{ margin-top:4px; accent-color: var(--coral); width:17px; height:17px; flex:0 0 auto; }
+.award-pick-item .ap-title{ font-weight:900; font-size:14.5px; line-height:1.3; }
+.award-pick-item .ap-meta{ font-size:12px; font-weight:700; color: var(--ink-soft); margin-top:2px; }
+
+/* ---------- 챙김이 필요한 친구 한눈에 보기 (선행 기록 탭) ---------- */
+.care-box{ margin: 14px 0 4px; background:#FFF9F0; border:2px solid #F6E7D2; border-radius:20px; padding:14px; }
+.care-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.care-title{ font-weight:900; font-size:16px; }
+.care-stats{ display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:8px; margin-top:10px; }
+.care-stat{ border:2px solid #F6E7D2; background:#fff; border-radius:16px; padding:10px 8px; text-align:center; cursor:pointer; font-family:inherit; color:var(--ink); transition: box-shadow .15s, border-color .15s, background .15s; }
+.care-stat:hover{ box-shadow: var(--shadow); }
+.care-stat b{ display:block; font-size:21px; font-weight:900; line-height:1.15; color: var(--coral-dark); }
+.care-stat span{ display:block; font-size:12.5px; font-weight:800; color: var(--ink-soft); margin-top:2px; }
+.care-stat.care-recv b{ color:#2F8ED4; }
+.care-stat.care-send b{ color:#A4670E; }
+.care-stat.care-both b{ color:#5740CC; }
+.care-stat.active{ border-color: var(--coral); background:#FFF0EC; box-shadow: 0 0 0 3px rgba(255,122,107,.18); }
+.care-stat:disabled{ opacity:.45; cursor:not-allowed; }
+.care-tip{ margin-top:10px; font-weight:800; font-size:13.5px; color:#7A4A0A; line-height:1.5; }
+.care-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.care-chip{ border:1.5px solid #F0D9C0; background:#fff; border-radius:999px; padding:6px 12px; font-weight:800; font-size:13.5px; cursor:pointer; color:var(--ink); font-family:inherit; }
+.care-chip:hover{ background:#FFF3E2; }
+.care-chip small{ font-weight:700; color: var(--ink-soft); margin-left:3px; font-size:12px; }
+.care-empty{ margin-top:10px; font-weight:800; font-size:14px; color:#2F8A5E; }
+
+/* ---------- 오늘의 미션 · 비밀 힌트 보드 (#screen-mission) ---------- */
+.mission-overlay{ z-index: 720; color:#fff; display:flex; flex-direction:column; overflow-y:auto;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255,209,102,.22), transparent 38%),
+    radial-gradient(circle at 84% 16%, rgba(255,122,107,.22), transparent 42%),
+    radial-gradient(circle at 50% 92%, rgba(77,168,232,.26), transparent 50%),
+    linear-gradient(160deg, #161330 0%, #241D4B 52%, #15122C 100%);
+}
+.mission-topbar{ position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding: 12px clamp(14px, 3vw, 34px); background: rgba(22,19,48,.78); backdrop-filter: blur(12px); border-bottom: 1.5px solid rgba(255,255,255,.12); }
+.mission-top-title{ font-weight:900; font-size:16px; color:#FFE38E; }
+.mission-actions{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.mission-main{ position:relative; z-index:2; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap: clamp(14px, 2.6vh, 30px); padding: clamp(20px, 4vw, 56px) clamp(16px, 4vw, 56px); }
+.mission-badge{ display:inline-flex; align-items:center; gap:8px; background: rgba(255,215,106,.2); border:2px solid rgba(255,215,106,.6); color:#FFE699; border-radius:999px; padding: 8px clamp(16px, 2vw, 26px); font-weight:900; font-size: clamp(18px, 2.2vw, 30px); }
+.mission-kicker, .mission-hint-kicker{ font-weight:900; font-size: clamp(16px, 1.9vw, 26px); color:#FFD76A; letter-spacing:.02em; margin-bottom: clamp(8px, 1.2vh, 14px); }
+.mission-title{ margin:0; font-size: clamp(34px, 6vw, 88px); font-weight:900; letter-spacing:-.03em; line-height:1.2; word-break:keep-all; text-wrap:balance; text-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.mission-hint-card{ width:min(100%, 1180px); background: rgba(255,255,255,.09); border:2px solid rgba(255,255,255,.22); border-radius: clamp(20px, 2.4vw, 34px); padding: clamp(16px, 2.4vw, 32px) clamp(18px, 3vw, 40px); backdrop-filter: blur(8px); }
+.mission-hint-text{ font-size: clamp(24px, 3.6vw, 54px); font-weight:900; line-height:1.25; color:#fff; word-break:keep-all; text-wrap:balance; }
+.mission-footer-hint{ font-size: clamp(12px, 1.15vw, 15px); font-weight:700; color: rgba(255,255,255,.6); }
+.mission-editor{ position:relative; z-index:3; display:none; background: rgba(16,14,36,.95); border-top:1.5px solid rgba(255,255,255,.16); padding: 14px clamp(14px, 3vw, 30px) 20px; }
+.mission-editor.open{ display:block; }
+.mission-ed-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; align-items:end; max-width:1280px; margin:0 auto; }
+.mission-ed-field{ display:flex; flex-direction:column; gap:5px; font-weight:800; font-size:13px; color:#FFE9B8; }
+.mission-ed-row{ display:flex; align-items:end; }
+.m-input{ background:#fff; color:#2B2A3A; border: none; border-radius:10px; padding:9px 11px; font-weight:700; font-size:14px; width:100%; }
+.mission-editor .chk{ color:#fff; font-weight:800; }
+.mission-ed-warn{ max-width:1280px; margin: 10px auto 0; font-weight:700; font-size:12.5px; color:#FFC3BA; }
+
+/* ---------- 전체 화면 공개 쇼 (#screen-show) ---------- */
+.show-overlay{
+  z-index: 700;
+  color:#FFFFFF;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255,209,102,.20), transparent 36%),
+    radial-gradient(circle at 84% 16%, rgba(255,122,107,.20), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(122,99,232,.28), transparent 48%),
+    linear-gradient(160deg, #161330 0%, #241D4B 52%, #15122C 100%);
+  display:flex; flex-direction:column;
+  overflow-y:auto;
+}
+.show-overlay::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.45;
+  background-image:
+    radial-gradient(rgba(255,244,200,.75) 1.2px, transparent 1.6px),
+    radial-gradient(rgba(255,255,255,.45) 1px, transparent 1.4px);
+  background-size: 90px 90px, 57px 57px;
+  background-position: 0 0, 28px 34px;
+}
+.show-topbar{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding: 12px clamp(14px, 3vw, 34px);
+  background: rgba(22,19,48,.78); backdrop-filter: blur(12px);
+  border-bottom: 1.5px solid rgba(255,255,255,.12);
+}
+.show-modes{ display:flex; gap:6px; flex-wrap:wrap; }
+.show-mode-btn{
+  border:1.5px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.88); border-radius:999px; padding:8px 15px;
+  font-weight:800; font-size:14.5px; cursor:pointer; transition: background .15s, color .15s;
+}
+.show-mode-btn:hover{ background: rgba(255,255,255,.18); }
+.show-mode-btn.active{ background: linear-gradient(135deg,#FFD76A,#FF8D6B); color:#2B1900; border-color:transparent; box-shadow: 0 4px 14px rgba(255,195,77,.35); }
+.show-demo-badge{ display:inline-flex; align-items:center; gap:5px; background: rgba(255,209,102,.2); border:1.5px solid #FFD76A; color:#FFE699; border-radius:999px; padding:5px 12px; font-size:12.5px; font-weight:900; }
+.show-actions{ display:flex; gap:6px; align-items:center; }
+.show-ctrl-btn{
+  border:1.5px solid rgba(255,255,255,.2); background: rgba(255,255,255,.09);
+  color:#fff; border-radius:999px; padding:8px 13px; font-weight:800; font-size:13.5px; cursor:pointer; white-space:nowrap;
+}
+.show-ctrl-btn:hover{ background: rgba(255,255,255,.2); }
+.show-ctrl-btn:disabled{ opacity:.4; cursor:not-allowed; }
+.show-main{ position:relative; z-index:2; flex:1; width:100%; max-width:1280px; margin:0 auto; padding: clamp(16px, 3vw, 32px) clamp(14px, 3vw, 36px) 38px; display:flex; flex-direction:column; gap:20px; }
+
+/* 브리핑 */
+.stage-head{ text-align:center; }
+.stage-badge{ display:inline-flex; align-items:center; gap:6px; background: rgba(255,215,106,.18); border:1.5px solid rgba(255,215,106,.5); color:#FFE38E; border-radius:999px; padding:5px 14px; font-weight:900; font-size:13.5px; }
+.stage-title{ margin:10px 0 6px; font-size: clamp(28px, 4.4vw, 50px); font-weight:900; letter-spacing:-.025em; line-height:1.16; }
+.stage-sub{ margin:0; color: rgba(255,255,255,.78); font-size: clamp(14.5px, 1.8vw, 18px); font-weight:700; }
+.brief-kpis{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:14px; }
+.brief-kpi{
+  background: rgba(255,255,255,.09); border:1.5px solid rgba(255,255,255,.16);
+  border-radius:26px; padding: clamp(16px, 2.4vw, 24px); text-align:center;
+  backdrop-filter: blur(8px);
+}
+.brief-kpi .bk-icon{ font-size:32px; line-height:1.1; }
+.brief-kpi .bk-num{ font-size: clamp(32px, 4.2vw, 50px); font-weight:900; color:#FFD76A; line-height:1.12; margin-top:4px; }
+.brief-kpi .bk-label{ font-size:14.5px; font-weight:800; color: rgba(255,255,255,.86); margin-top:4px; }
+.brief-kpi .bk-sub{ font-size:12.5px; font-weight:700; color: rgba(255,255,255,.65); margin-top:2px; }
+.brief-grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:16px; }
+.stage-panel{ background: rgba(255,255,255,.08); border:1.5px solid rgba(255,255,255,.15); border-radius:26px; padding: clamp(18px, 2.5vw, 26px); backdrop-filter: blur(8px); }
+.stage-panel h3{ margin:0 0 14px; font-size: clamp(18px, 2vw, 22px); font-weight:900; color:#FFE38E; display:flex; align-items:center; gap:8px; }
+.bar-list{ display:flex; flex-direction:column; gap:12px; }
+.bar-item-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:800; font-size: clamp(14px, 1.5vw, 16px); margin-bottom:5px; }
+.bar-item-head .b-cnt{ color:#FFD76A; font-weight:900; white-space:nowrap; }
+.bar-track{ height:14px; background: rgba(255,255,255,.12); border-radius:999px; overflow:hidden; }
+.bar-fill{ height:100%; border-radius:999px; transition: width .7s cubic-bezier(.2,.9,.3,1); }
+
+/* 어워즈 */
+.award-dots{ display:flex; flex-wrap:wrap; justify-content:center; gap:7px; }
+.award-dot{
+  border:1.5px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.8); border-radius:999px; padding:5px 11px;
+  font-size:13px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+}
+.award-dot.done{ background: rgba(94,232,178,.18); border-color: rgba(94,232,178,.55); color:#B8F8DE; }
+.award-dot.active{ background:#FFD76A; border-color:#FFD76A; color:#2B1900; font-weight:900; }
+.award-stage-card{
+  position:relative; margin:0 auto; width: min(100%, 840px);
+  background: radial-gradient(circle at 50% 0%, rgba(255,215,106,.22), transparent 55%),
+              rgba(255,255,255,.09);
+  border:2.5px solid rgba(255,215,106,.45);
+  border-radius:36px; padding: clamp(26px, 4.5vw, 52px) clamp(20px, 4vw, 48px);
+  text-align:center; box-shadow: 0 24px 60px rgba(0,0,0,.38);
+  backdrop-filter: blur(10px);
+}
+.award-stage-card.drumroll{ animation: stageDrum .14s ease-in-out infinite alternate; border-color:#FFD76A; box-shadow: 0 0 60px rgba(255,215,106,.45); }
+.award-stage-card.revealed{ border-color:#FFE07D; box-shadow: 0 0 70px rgba(255,205,90,.35), 0 24px 60px rgba(0,0,0,.35); }
+@keyframes stageDrum{ 0%{ transform: scale(1) rotate(-.8deg); } 100%{ transform: scale(1.018) rotate(.8deg); } }
+.award-emoji{ font-size: clamp(64px, 9vw, 100px); line-height:1.1; filter: drop-shadow(0 8px 18px rgba(0,0,0,.35)); }
+.award-group-pill{ display:inline-flex; align-items:center; gap:5px; margin-top:10px; background: rgba(255,255,255,.14); color:#FFE38E; font-size:13px; font-weight:900; padding:4px 12px; border-radius:999px; }
+.award-title{ margin:12px 0 8px; font-size: clamp(28px, 4.6vw, 48px); font-weight:900; letter-spacing:-.025em; line-height:1.18; }
+.award-desc{ margin:0 auto 18px; max-width:580px; color: rgba(255,255,255,.8); font-size: clamp(15px, 1.9vw, 19px); font-weight:700; line-height:1.5; }
+.award-stat-badge{
+  display:inline-flex; align-items:center; gap:8px;
+  background: rgba(255,215,106,.18); border:2px dashed rgba(255,215,106,.7);
+  color:#FFE38E; font-size: clamp(18px, 2.5vw, 25px); font-weight:900;
+  padding:10px 22px; border-radius:999px; margin-bottom:22px;
+}
+.award-curtain{
+  background: rgba(0,0,0,.22); border:2px dashed rgba(255,255,255,.28);
+  border-radius:26px; padding: clamp(22px, 3.6vw, 34px); margin: 0 auto 22px; max-width:560px;
+}
+.award-curtain .qmark{ font-size: clamp(46px, 7vw, 72px); font-weight:900; color: rgba(255,215,106,.85); line-height:1; }
+.award-curtain p{ margin:8px 0 0; color: rgba(255,255,255,.78); font-weight:800; font-size:16px; }
+.award-winners{ margin: 8px auto 14px; display:flex; flex-wrap:wrap; justify-content:center; gap:14px; animation: pop .48s cubic-bezier(.2,1.6,.4,1); }
+.winner-plate{
+  background: linear-gradient(135deg,#FFE38E 0%,#FFC23D 55%,#FF9B6B 100%);
+  color:#2B1900; border-radius:26px; padding:14px 28px; min-width:190px;
+  box-shadow: 0 12px 32px rgba(255,194,61,.4);
+}
+.winner-plate .w-no{ font-size:15px; font-weight:900; opacity:.75; }
+.winner-plate .w-name{ font-size: clamp(38px, 6.2vw, 64px); font-weight:900; letter-spacing:-.03em; line-height:1.12; }
+.winner-plate .w-detail{ font-size:14.5px; font-weight:800; opacity:.88; margin-top:4px; }
+.award-extra{ margin: 14px auto 6px; max-width:600px; background: rgba(255,255,255,.1); border-radius:16px; padding:11px 16px; font-size:14.5px; font-weight:800; color:#D7FFF0; line-height:1.5; }
+.award-summary-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap:14px; }
+.award-sum-card{ background: rgba(255,255,255,.09); border:1.5px solid rgba(255,215,106,.35); border-radius:22px; padding:16px; }
+.award-sum-card .as-head{ display:flex; align-items:center; gap:8px; font-weight:900; font-size:16px; color:#FFE38E; }
+.award-sum-card .as-winners{ margin-top:8px; font-size:21px; font-weight:900; color:#fff; line-height:1.3; }
+.award-sum-card .as-metric{ margin-top:4px; font-size:13px; font-weight:700; color: rgba(255,255,255,.72); }
+
+/* 꼬리물기 릴레이 */
+.relay-chain{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; }
+.chain-node{
+  border:1.5px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.82); border-radius:999px; padding:5px 11px;
+  font-size:13px; font-weight:800; cursor:pointer;
+}
+.chain-node.done{ background: rgba(94,232,178,.2); border-color:#5EE8B2; color:#C6FFE8; }
+.chain-node.active{ background:#FF7A6B; border-color:#FF9E92; color:#fff; transform: scale(1.06); box-shadow: 0 0 18px rgba(255,122,107,.5); }
+.chain-sep{ color: rgba(255,255,255,.38); font-weight:900; font-size:12px; }
+.relay-card{
+  margin:0 auto; width: min(100%, 920px);
+  background: rgba(255,255,255,.09); border:2px solid rgba(255,255,255,.2);
+  border-radius:32px; padding: clamp(20px, 3.6vw, 38px);
+  box-shadow: 0 24px 56px rgba(0,0,0,.36); backdrop-filter: blur(10px);
+}
+.relay-card.drumroll{ animation: stageDrum .14s ease-in-out infinite alternate; border-color:#FFD76A; }
+.relay-pair-banner{ display:flex; align-items:center; justify-content:center; gap: clamp(12px, 3vw, 28px); flex-wrap:wrap; margin: 10px 0 22px; }
+.relay-person{
+  min-width:170px; padding:16px 24px; border-radius:24px; text-align:center;
+  background: rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.25);
+}
+.relay-person.giver{ background: linear-gradient(135deg,#4DA8E8,#7A63E8); border-color: rgba(255,255,255,.35); }
+.relay-person.mystery{ background: rgba(0,0,0,.28); border:2.5px dashed #FFD76A; }
+.relay-person.target-open{ background: linear-gradient(135deg,#FFE38E,#FF8A65); color:#2B1900; border-color:#fff; animation: pop .48s cubic-bezier(.2,1.6,.4,1); box-shadow: 0 12px 30px rgba(255,174,80,.42); }
+.relay-person .rp-role{ font-size:12.5px; font-weight:900; opacity:.85; }
+.relay-person .rp-name{ font-size: clamp(28px, 4.4vw, 44px); font-weight:900; line-height:1.15; margin-top:2px; }
+.relay-arrow{ font-size: clamp(24px, 3.6vw, 38px); font-weight:900; color:#FFD76A; }
+.relay-clues{ background: rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.14); border-radius:22px; padding:16px 18px; }
+.relay-clues h4{ margin:0 0 10px; font-size:16px; font-weight:900; color:#FFE38E; }
+.relay-deed-list{ display:flex; flex-direction:column; gap:10px; max-height:290px; overflow-y:auto; padding-right:4px; }
+.relay-deed-row{ background: rgba(255,255,255,.08); border-radius:16px; padding:10px 14px; }
+.relay-deed-time{ font-size:12px; font-weight:800; color: rgba(255,255,255,.65); margin-bottom:5px; }
+.relay-deed-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.relay-chip{ display:inline-flex; align-items:center; gap:5px; background: rgba(255,255,255,.94); color:#2B2A3A; border:2px solid var(--col,#FF7A6B); border-radius:999px; padding:4px 11px; font-size:14px; font-weight:800; }
+.relay-note{ margin-top:6px; font-size:14px; font-weight:700; color:#FFE38E; }
+.relay-guess-box{ margin-top:16px; background: rgba(122,99,232,.2); border:2px solid rgba(181,165,247,.55); border-radius:22px; padding:16px 18px; animation: fadeIn .3s ease; }
+.relay-guess-box h4{ margin:0 0 10px; font-size:16.5px; font-weight:900; color:#E8E2FF; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.relay-guess-chip{ display:inline-flex; align-items:center; gap:5px; background: rgba(255,255,255,.14); border:1.5px solid rgba(255,255,255,.28); color:#fff; border-radius:999px; padding:6px 13px; font-size:15px; font-weight:800; }
+.relay-guess-chip .g-date{ font-size:12px; color: rgba(255,255,255,.72); }
+.relay-guess-chip.ok{ background:#22B87D; border-color:#A5F8D8; color:#fff; font-weight:900; box-shadow: 0 4px 14px rgba(34,184,125,.45); }
+.relay-finish{ text-align:center; padding: 18px 10px; }
+.relay-finish .big-emoji{ font-size:74px; }
+.show-footer{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  max-width:920px; width:100%; margin:0 auto;
+}
+.show-footer-hint{ color: rgba(255,255,255,.6); font-size:13px; font-weight:700; }
+.show-jump-select{ background: rgba(255,255,255,.12) !important; color:#fff !important; border:1.5px solid rgba(255,255,255,.24) !important; border-radius:999px !important; padding:7px 14px !important; font-size:14px !important; font-weight:800 !important; }
+.show-jump-select option{ color:#2B2A3A; background:#fff; }
+.btn-gold-stage{ background: linear-gradient(180deg,#FFE27D,#FFB92D); color:#2B1900; box-shadow: 0 6px 0 #C58308, 0 12px 26px rgba(255,190,45,.4); font-size: clamp(18px, 2.2vw, 22px); padding: 16px 32px; }
+.btn-gold-stage:active{ box-shadow: 0 2px 0 #C58308; transform: translateY(3px); }
+.deed-cat-tabs::-webkit-scrollbar{ height:6px; }
+.deed-cat-tabs::-webkit-scrollbar-thumb{ background:#EAD5B8; border-radius:999px; }
+
 @media (max-width: 860px){
   .grid-2{ grid-template-columns: 1fr; }
+  .show-ready-grid, .brief-kpis{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .show-launch-grid, .brief-grid{ grid-template-columns: 1fr; }
   .qr-layout{ grid-template-columns: 1fr; }
   .mode-cards{ grid-template-columns: 1fr; }
   .field-grid{ grid-template-columns: 1fr; }
@@ -355,7 +664,7 @@ table.data .arrow{ color: var(--coral); font-weight: 900; }
   .student-grid{ grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce){
-  .envelope.waiting{ animation: none; }
+  .envelope.waiting, .award-stage-card.drumroll, .relay-card.drumroll{ animation: none; }
   *{ scroll-behavior: auto; }
 }
 </style>
@@ -394,8 +703,10 @@ table.data .arrow{ color: var(--coral); font-weight: 900; }
         <button type="button" class="tab" data-tab="pair" role="tab">🎯 짝 정하기</button>
         <button type="button" class="tab" data-tab="board" role="tab">📋 확인표</button>
         <button type="button" class="tab" data-tab="deed" role="tab">🌱 선행 연동·기록</button>
+        <button type="button" class="tab tab-show" data-tab="show" role="tab">🎉 공개 쇼</button>
         <button type="button" class="tab" data-tab="settings" role="tab">⚙️ 설정·백업</button>
       </nav>
+      <button id="btnMissionBoard" type="button" class="btn btn-sky btn-sm">📺 오늘의 미션 보드</button>
       <button id="btnTeacherClose" type="button" class="btn btn-ghost btn-sm">✕ 닫기</button>
     </header>
     <main id="teacherBody" class="teacher-body"></main>
@@ -457,6 +768,39 @@ table.data .arrow{ color: var(--coral); font-weight: 900; }
   <footer class="footnote">🔒 기록은 선생님만 볼 수 있어요</footer>
 </div>
 
+
+<!-- ===== 전체 화면 공개 쇼 (교실 TV 모드) ===== -->
+<div id="screen-show" class="overlay show-overlay hidden" role="dialog" aria-modal="true" aria-label="마니또 공개 쇼">
+  <header class="show-topbar">
+    <div class="show-modes" role="tablist" aria-label="공개 쇼 메뉴">
+      <button type="button" class="show-mode-btn" data-show="mode" data-mode="brief" role="tab">📊 브리핑</button>
+      <button type="button" class="show-mode-btn" data-show="mode" data-mode="awards" role="tab">🏆 어워즈</button>
+      <button type="button" class="show-mode-btn" data-show="mode" data-mode="relay" role="tab">🔄 꼬리물기 릴레이</button>
+    </div>
+    <span id="showDemoBadge" class="show-demo-badge hidden">🎭 체험 모드 (가상 데이터)</span>
+    <div class="show-actions">
+      <button type="button" id="btnShowSound" class="show-ctrl-btn">🔊 소리</button>
+      <button type="button" id="btnShowFull" class="show-ctrl-btn">⛶ <span class="hide-sm">전체 화면</span></button>
+      <button type="button" id="btnShowClose" class="show-ctrl-btn">✕ 나가기</button>
+    </div>
+  </header>
+  <main id="showMain" class="show-main"></main>
+</div>
+
+<!-- ===== 오늘의 미션 · 비밀 힌트 보드 (전자칠판용) ===== -->
+<div id="screen-mission" class="overlay mission-overlay hidden" role="dialog" aria-modal="true" aria-label="오늘의 미션 보드">
+  <header class="mission-topbar">
+    <span class="mission-top-title">📺 오늘의 미션 보드</span>
+    <div class="mission-actions">
+      <button type="button" id="btnMissionEdit" class="show-ctrl-btn">⚙️ 편집</button>
+      <button type="button" id="btnMissionFull" class="show-ctrl-btn">⛶ <span class="hide-sm">전체 화면</span></button>
+      <button type="button" id="btnMissionClose" class="show-ctrl-btn">✕ 닫기</button>
+    </div>
+  </header>
+  <main id="missionMain" class="mission-main"></main>
+  <section id="missionEditor" class="mission-editor" aria-label="미션 보드 편집"></section>
+</div>
+
 <div id="modalRoot"></div>
 <div id="printArea" aria-hidden="true"></div>
 
@@ -471,7 +815,16 @@ table.data .arrow{ color: var(--coral); font-weight: 900; }
 /* ------------------------------ 0. 기본 상수 ------------------------------ */
 
 const STORE_KEY = 'manito-class-v1';
-const APP_VERSION = 2;
+const APP_VERSION = 3;
+
+const GUESS_PREFIX = '추측::';
+const CATEGORY_KING_TITLES = {
+  '인사·표정': '스마일왕',
+  '정리·청소': '깔끔요정왕',
+  '빌려주기·나눔': '나눔천사왕',
+  '응원·말': '따뜻한 말왕',
+  '급식·이동': '매너왕'
+};
 
 const DEFAULT_MISSIONS = [
   '아침에 눈 마주치면 먼저 인사하기',
@@ -863,7 +1216,7 @@ function solveCyclePairing(n, allowed, rng, stepLimit) {
       let hasOut = false, hasIn = false;
       for (let j = 0; j < n; j++) {
         if (allowed[u][j] && (!used[j] || j === start)) hasOut = true;
-        if (allowed[j][u] && (!used[j] || j === start || j === cur)) hasIn = true;
+        if (allowed[j][u] && (!used[j] || j === cur)) hasIn = true;
         if (hasOut && hasIn) break;
       }
       if (!hasOut || !hasIn) return false;
@@ -920,10 +1273,10 @@ function solvePairings(mode, n, exclusions, opts) {
 function parseDelimited(text) {
   const s = String(text == null ? '' : text).replace(/^\uFEFF/, '');
   if (!s.trim()) return [];
-  const firstLine = s.split(/\r?\n/)[0] || '';
-  const tabs = (firstLine.match(/\t/g) || []).length;
-  const commas = (firstLine.match(/,/g) || []).length;
-  const semis = (firstLine.match(/;/g) || []).length;
+  const sampleLines = s.split(/\r?\n/).filter(function (l) { return l.trim() !== ''; }).slice(0, 3).join('\n');
+  const tabs = (sampleLines.match(/\t/g) || []).length;
+  const commas = (sampleLines.match(/,/g) || []).length;
+  const semis = (sampleLines.match(/;/g) || []).length;
   let delim = '\t';
   if (tabs > 0) delim = '\t';
   else if (commas > 0) delim = ',';
@@ -1045,7 +1398,7 @@ function normalizeRosterRows(rows) {
 
   // 번호가 '1번' 처럼 숫자+번 이면 숫자만 남기기
   for (let i = 0; i < entries.length; i++) {
-    entries[i].no = String(entries[i].no || '').replace(/[^\d]/g, '');
+    entries[i].no = String(entries[i].no || '').replace(/^(\d+)\.0+$/, '$1').replace(/[^\d]/g, '');
   }
   // 빈 번호 채우기
   const usedNo = {};
@@ -1104,6 +1457,79 @@ function parseDeedItem(raw) {
   return { cat: '', label: s };
 }
 
+function encodeGuessItem(no, name) {
+  const cleanNo = String(no == null ? '' : no).replace(/[|:]/g, '').trim();
+  const cleanNm = String(name == null ? '' : name).replace(/[|:]/g, '').trim();
+  return GUESS_PREFIX + cleanNo + '|' + cleanNm;
+}
+
+function splitDeedItems(rawItems) {
+  const deeds = [];
+  let guess = null;
+  const arr = Array.isArray(rawItems) ? rawItems : [];
+  for (let i = 0; i < arr.length; i++) {
+    const raw = String(arr[i] == null ? '' : arr[i]).trim();
+    if (!raw) continue;
+    const p = parseDeedItem(raw);
+    if (p.cat === '추측') {
+      const val = String(p.label || '').trim();
+      const bar = val.indexOf('|');
+      if (bar >= 0) guess = { no: val.slice(0, bar).trim(), name: val.slice(bar + 1).trim() };
+      else guess = { no: '', name: val };
+    } else {
+      deeds.push(raw);
+    }
+  }
+  return { deeds: deeds, guess: guess };
+}
+
+function padZero2(n) { return ('0' + n).slice(-2); }
+
+/**
+ * ISO(UTC Z 포함), 'YYYY-MM-DD HH:MM:SS', 한국어 시트 형식('2026. 12. 23. 오전 8:42:10')을 로컬 시각으로 파싱
+ */
+function parseTimestamp(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return { valid: false, ms: 0, dateKey: '', hour: -1, minute: -1, month: 0, day: 0, shortLabel: '', label: '' };
+  let d = null;
+  // 1) 한국어 구글 시트 형식: 2026. 12. 23. 오전 8:42:10 / 오후 3:10
+  let m = /^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(오전|오후)?\s*(\d{1,2})?:?(\d{1,2})?:?(\d{1,2})?/.exec(s);
+  if (m) {
+    const yr = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+    let hr = m[5] != null ? Number(m[5]) : 12;
+    const mi = m[6] != null ? Number(m[6]) : 0;
+    const se = m[7] != null ? Number(m[7]) : 0;
+    if (m[4] === '오후' && hr < 12) hr += 12;
+    if (m[4] === '오전' && hr === 12) hr = 0;
+    d = new Date(yr, mo - 1, da, hr, mi, se);
+  }
+  // 2) ISO-like without timezone: treat as local time (prevents UTC offset bugs)
+  if (!d) {
+    m = /^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+    if (m) d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0));
+  }
+  // 3) ISO with Z / offset or standard Date string
+  if (!d) {
+    const parsed = new Date(s);
+    if (!isNaN(parsed.getTime())) d = parsed;
+  }
+  if (!d || isNaN(d.getTime())) {
+    return { valid: false, ms: 0, dateKey: '', hour: -1, minute: -1, month: 0, day: 0, shortLabel: s.slice(0, 10), label: s };
+  }
+  const yr = d.getFullYear(), mo = d.getMonth() + 1, da = d.getDate(), hr = d.getHours(), mi = d.getMinutes();
+  return {
+    valid: true,
+    ms: d.getTime(),
+    dateKey: yr + '-' + padZero2(mo) + '-' + padZero2(da),
+    hour: hr,
+    minute: mi,
+    month: mo,
+    day: da,
+    shortLabel: mo + '/' + da,
+    label: yr + '.' + padZero2(mo) + '.' + padZero2(da) + ' ' + padZero2(hr) + ':' + padZero2(mi)
+  };
+}
+
 function findStudent(state, id) {
   for (let i = 0; i < state.students.length; i++) if (state.students[i].id === id) return state.students[i];
   return null;
@@ -1138,19 +1564,23 @@ function buildPairsCsvRows(state) {
 }
 
 function buildDeedsCsvRows(state) {
-  const rows = [['번호', '이름', '마니또 번호', '마니또 이름', '기록시각', '선행 항목', '기타 메모']];
+  const rows = [['번호', '이름', '마니또 번호', '마니또 이름', '기록시각', '선행 항목', '기타 메모', '오늘의 마니또 추측']];
   const deedRows = (state.deeds && state.deeds.rows) || [];
   for (let i = 0; i < deedRows.length; i++) {
     const d = deedRows[i];
     const s = findStudentByNoName(state, d.no, d.name);
     let target = null;
     if (s && state.pairings && state.pairings.map) target = findStudent(state, state.pairings.map[s.id]);
+    const sp = splitDeedItems(d.items);
+    const ts = parseTimestamp(d.at);
+    const guessStr = sp.guess ? ((sp.guess.no ? sp.guess.no + '번 ' : '') + sp.guess.name) : '';
     rows.push([
       d.no || '', d.name || '',
       target ? target.no : '', target ? target.name : '',
-      d.at || '',
-      (d.items || []).join(' / '),
-      d.note || ''
+      ts.valid ? ts.label : (d.at || ''),
+      sp.deeds.join(' / '),
+      d.note || '',
+      guessStr
     ]);
   }
   return rows;
@@ -1158,11 +1588,16 @@ function buildDeedsCsvRows(state) {
 
 function findStudentByNoName(state, no, name) {
   const list = state.students;
-  for (let i = 0; i < list.length; i++) {
-    if (String(list[i].no) === String(no).trim() && list[i].name === String(name).trim()) return list[i];
+  const noS = String(no == null ? '' : no).trim();
+  const nmS = String(name == null ? '' : name).trim();
+  if (!nmS) return null;
+  if (noS) {
+    for (let i = 0; i < list.length; i++) {
+      if (String(list[i].no).trim() === noS && list[i].name === nmS) return list[i];
+    }
   }
   for (let i = 0; i < list.length; i++) {
-    if (list[i].name === String(name).trim()) return list[i];
+    if (list[i].name === nmS) return list[i];
   }
   return null;
 }
@@ -1171,10 +1606,13 @@ function defaultSettings() {
   return {
     missions: DEFAULT_MISSIONS.slice(),
     missionOn: true,
+    guessOn: true,
     countdown: 5,
     sound: true,
     mode: 'cycle',
-    exclusions: []
+    exclusions: [],
+    showExcludedAwards: [],
+    missionBoard: { mission: '', hintOn: true, hint: '', badgeType: 'none', badgeN: 2 }
   };
 }
 
@@ -1208,10 +1646,25 @@ function normalizeState(raw) {
     const s = raw.settings;
     out.settings.missions = Array.isArray(s.missions) && s.missions.length ? s.missions.slice() : DEFAULT_MISSIONS.slice();
     out.settings.missionOn = s.missionOn !== false;
+    out.settings.guessOn = s.guessOn !== false;
     out.settings.countdown = (typeof s.countdown === 'number' && s.countdown >= 0) ? s.countdown : 5;
     out.settings.sound = s.sound !== false;
     out.settings.mode = s.mode === 'random' ? 'random' : 'cycle';
-    out.settings.exclusions = Array.isArray(s.exclusions) ? s.exclusions.filter(function (e) { return e && e.from && e.to && e.from !== e.to; }) : [];
+    const validIds = {};
+    out.students.forEach(function (st) { validIds[st.id] = 1; });
+    out.settings.exclusions = Array.isArray(s.exclusions) ? s.exclusions.filter(function (e) {
+      return e && e.from && e.to && e.from !== e.to && (!out.students.length || (validIds[e.from] && validIds[e.to]));
+    }) : [];
+    out.settings.showExcludedAwards = Array.isArray(s.showExcludedAwards) ? s.showExcludedAwards.map(String) : [];
+    const mbRaw = (s.missionBoard && typeof s.missionBoard === 'object') ? s.missionBoard : {};
+    const mbN = parseInt(mbRaw.badgeN, 10);
+    out.settings.missionBoard = {
+      mission: String(mbRaw.mission || '').slice(0, 120),
+      hintOn: mbRaw.hintOn !== false,
+      hint: String(mbRaw.hint || '').slice(0, 140),
+      badgeType: (mbRaw.badgeType === 'day' || mbRaw.badgeType === 'dday') ? mbRaw.badgeType : 'none',
+      badgeN: isNaN(mbN) ? 2 : Math.min(99, Math.max(0, mbN))
+    };
   }
   out.pin = raw.pin && raw.pin.salt && raw.pin.hash ? raw.pin : null;
   if (raw.integration && typeof raw.integration === 'object') {
@@ -1265,20 +1718,24 @@ function parseBackup(text) {
 }
 
 /** #s= / #q= 링크 만들기용 */
+function cleanBaseUrl(url) {
+  return String(url || '').trim().split('#')[0];
+}
 function encodeTeacherLink(deployUrl, exec, tkey, rcode) {
   const payload = { e: exec || '', t: tkey || '', r: rcode || '' };
-  return String(deployUrl || '') + '#s=' + b64urlEncode(JSON.stringify(payload));
+  return cleanBaseUrl(deployUrl) + '#s=' + b64urlEncode(JSON.stringify(payload));
 }
-function encodeStudentLink(deployUrl, exec, rcode) {
+function encodeStudentLink(deployUrl, exec, rcode, guessOn) {
   const payload = { e: exec || '', r: rcode || '' };
-  return String(deployUrl || '') + '#q=' + b64urlEncode(JSON.stringify(payload));
+  if (guessOn === false) payload.g = 0;
+  return cleanBaseUrl(deployUrl) + '#q=' + b64urlEncode(JSON.stringify(payload));
 }
 function decodeLinkPayload(kind, encoded) {
   try {
     const obj = JSON.parse(b64urlDecode(encoded));
     if (!obj || typeof obj !== 'object') return null;
     if (kind === 's') return { exec: String(obj.e || ''), tkey: String(obj.t || ''), rcode: String(obj.r || '') };
-    return { exec: String(obj.e || ''), rcode: String(obj.r || '') };
+    return { exec: String(obj.e || ''), rcode: String(obj.r || ''), guessOn: obj.g !== 0 };
   } catch (e) { return null; }
 }
 
@@ -1769,6 +2226,485 @@ function qrDrawToCanvas(canvas, qr, scale, quiet, dark, light) {
   }
 }
 
+
+/* ------------------------------ 8-2. 공개 쇼 · 어워즈 · 릴레이 집계 (순수 함수) ------------------------------ */
+
+function computeShowData(stateObj) {
+  const st = stateObj || defaultState();
+  const students = sortStudents(st.students || []);
+  const byId = {};
+  students.forEach(function (s) { byId[s.id] = s; });
+
+  const pairMap = (st.pairings && st.pairings.map) ? st.pairings.map : null;
+  const reverseMap = {};
+  if (pairMap) {
+    Object.keys(pairMap).forEach(function (gid) {
+      const tid = pairMap[gid];
+      if (tid && byId[gid] && byId[tid]) reverseMap[tid] = gid;
+    });
+  }
+
+  const cats = (st.deedCategories && st.deedCategories.length) ? st.deedCategories : DEFAULT_DEED_CATEGORIES;
+  const catMeta = {};
+  cats.forEach(function (c) { catMeta[c.name] = c; });
+
+  const stats = {};
+  students.forEach(function (s) {
+    stats[s.id] = {
+      student: s,
+      deedRecords: [],
+      deedRecordCount: 0,
+      deedItemCount: 0,
+      noteCount: 0,
+      earlyCount: 0,
+      daySet: {},
+      catCount: {},
+      guesses: [],
+      everCorrect: false,
+      firstCorrect: null,
+      wrongVotesReceived: 0,
+      accusedBySet: {}
+    };
+  });
+
+  const globalDeedMap = {};
+  const globalCatCount = {};
+  const unmatched = [];
+  let totalDeedRecords = 0;
+  let totalDeedItems = 0;
+  let totalGuesses = 0;
+
+  const rawRows = (st.deeds && Array.isArray(st.deeds.rows)) ? st.deeds.rows : [];
+  for (let i = 0; i < rawRows.length; i++) {
+    const r = rawRows[i];
+    const s = findStudentByNoName(st, r.no, r.name);
+    if (!s || !stats[s.id]) { unmatched.push(r); continue; }
+    const sp = splitDeedItems(r.items);
+    const ts = parseTimestamp(r.at);
+    const note = String(r.note || '').trim();
+    const rec = stats[s.id];
+
+    if (sp.deeds.length > 0 || note) {
+      totalDeedRecords++;
+      const itemObjs = sp.deeds.map(function (raw) {
+        const p = parseDeedItem(raw);
+        const cm = catMeta[p.cat] || { name: p.cat || '기타', emoji: '⭐', color: '#8A8275', soft: '#F3EDE4' };
+        globalCatCount[p.cat || '기타'] = (globalCatCount[p.cat || '기타'] || 0) + 1;
+        const gKey = (p.cat || '') + '::' + p.label;
+        if (!globalDeedMap[gKey]) globalDeedMap[gKey] = { cat: p.cat || '', label: p.label, emoji: cm.emoji, color: cm.color, count: 0 };
+        globalDeedMap[gKey].count++;
+        rec.catCount[p.cat || '기타'] = (rec.catCount[p.cat || '기타'] || 0) + 1;
+        return { raw: raw, cat: p.cat || '', label: p.label, emoji: cm.emoji, color: cm.color, soft: cm.soft };
+      });
+      const cntItems = itemObjs.length + (note ? 1 : 0);
+      totalDeedItems += cntItems;
+      rec.deedRecordCount++;
+      rec.deedItemCount += cntItems;
+      if (note) rec.noteCount++;
+      if (ts.valid && ts.dateKey) rec.daySet[ts.dateKey] = 1;
+      if (ts.valid && ts.hour >= 5 && ts.hour < 9) rec.earlyCount++;
+      rec.deedRecords.push({ at: r.at || '', ts: ts, items: itemObjs, note: note, rawItems: sp.deeds });
+    }
+
+    if (sp.guess && sp.guess.name) {
+      totalGuesses++;
+      const gTarget = findStudentByNoName(st, sp.guess.no, sp.guess.name);
+      rec.guesses.push({
+        at: r.at || '',
+        ts: ts,
+        targetId: gTarget ? gTarget.id : null,
+        targetNo: gTarget ? gTarget.no : sp.guess.no,
+        targetName: gTarget ? gTarget.name : sp.guess.name,
+        isCorrect: false
+      });
+    }
+  }
+
+  // 정렬 및 추측 정답 여부 / 억울한 용의자 집계
+  let correctEverStudents = 0;
+  let guessParticipants = 0;
+  students.forEach(function (s) {
+    const rec = stats[s.id];
+    rec.deedRecords.sort(function (a, b) {
+      if (a.ts.valid && b.ts.valid && a.ts.ms !== b.ts.ms) return a.ts.ms - b.ts.ms;
+      return String(a.at).localeCompare(String(b.at));
+    });
+    rec.guesses.sort(function (a, b) {
+      if (a.ts.valid && b.ts.valid && a.ts.ms !== b.ts.ms) return a.ts.ms - b.ts.ms;
+      return String(a.at).localeCompare(String(b.at));
+    });
+    const trueGiverId = reverseMap[s.id] || null;
+    if (rec.guesses.length) guessParticipants++;
+    for (let gi = 0; gi < rec.guesses.length; gi++) {
+      const g = rec.guesses[gi];
+      g.attempt = gi + 1;
+      if (trueGiverId && g.targetId === trueGiverId) {
+        g.isCorrect = true;
+        if (!rec.everCorrect) {
+          rec.everCorrect = true;
+          rec.firstCorrect = g;
+        }
+      } else if (g.targetId && stats[g.targetId]) {
+        stats[g.targetId].wrongVotesReceived++;
+        stats[g.targetId].accusedBySet[s.id] = 1;
+      }
+    }
+    if (rec.everCorrect) correctEverStudents++;
+  });
+
+  // TOP 5 선행
+  const topDeeds = Object.keys(globalDeedMap).map(function (k) { return globalDeedMap[k]; })
+    .sort(function (a, b) { return b.count - a.count || a.label.localeCompare(b.label, 'ko'); })
+    .slice(0, 5);
+
+  // 카테고리 분포
+  const totalCatHits = Object.keys(globalCatCount).reduce(function (a, k) { return a + globalCatCount[k]; }, 0);
+  const catBreakdown = cats.map(function (c) {
+    const cnt = globalCatCount[c.name] || 0;
+    return {
+      name: c.name, emoji: c.emoji, color: c.color, soft: c.soft,
+      count: cnt, pct: totalCatHits ? Math.round(cnt / totalCatHits * 100) : 0
+    };
+  }).sort(function (a, b) { return b.count - a.count; });
+
+  // 어워즈 헬퍼
+  function pickMax(fn, minVal) {
+    let best = minVal == null ? 1 : minVal;
+    let winners = [];
+    students.forEach(function (s) {
+      const v = fn(stats[s.id]);
+      if (v > best) { best = v; winners = [stats[s.id]]; }
+      else if (v === best && v >= (minVal == null ? 1 : minVal)) { winners.push(stats[s.id]); }
+    });
+    return { value: best, list: winners };
+  }
+
+  const awards = [];
+
+  // 1) 최고의 수호천사상 (선행왕)
+  (function () {
+    const res = pickMax(function (r) { return r.deedItemCount; }, 1);
+    awards.push({
+      id: 'angel', group: '핵심 어워즈', emoji: '👑',
+      title: '최고의 수호천사상', subTitle: '선행왕',
+      desc: '이번 마니또 기간 동안 가장 많은 비밀 선행을 실천한 친구예요!',
+      available: res.list.length > 0,
+      metricLabel: res.list.length ? ('무려 ' + res.value + '개 선행 실천!') : '선행 기록 없음',
+      winners: res.list.map(function (r) {
+        return { student: r.student, detail: r.deedItemCount + '개 실천 · ' + r.deedRecordCount + '회 기록' };
+      }),
+      extraText: ''
+    });
+  })();
+
+  // 2) 꾸준함의 끝판왕 (성실왕)
+  (function () {
+    const res = pickMax(function (r) { return Object.keys(r.daySet).length; }, 1);
+    const maxDays = res.value;
+    awards.push({
+      id: 'steady', group: '핵심 어워즈', emoji: '📅',
+      title: '꾸준함의 끝판왕', subTitle: '성실왕',
+      desc: '하루에 몰아서 하지 않고 가장 여러 날에 걸쳐 꾸준히 마음을 전했어요!',
+      available: res.list.length > 0,
+      metricLabel: res.list.length ? ('총 ' + maxDays + '일 동안 꾸준히 기록!') : '날짜별 기록 없음',
+      winners: res.list.map(function (r) {
+        return { student: r.student, detail: Object.keys(r.daySet).length + '일 참여 · 선행 ' + r.deedItemCount + '개' };
+      }),
+      extraText: ''
+    });
+  })();
+
+  // 3) 올라운더 천사상 (만능왕)
+  (function () {
+    const catCountOf = function (r) {
+      return Object.keys(r.catCount).filter(function (k) { return k !== '기타' && r.catCount[k] > 0; }).length;
+    };
+    const res = pickMax(catCountOf, 2);
+    let tied = res.list;
+    // 모두 5개 분야를 다 채웠다면 선행 총 개수로 상위권 좁히기 (동률은 공동 수상 유지)
+    if (tied.length > 3) {
+      let bestTotal = 0;
+      tied.forEach(function (r) { if (r.deedItemCount > bestTotal) bestTotal = r.deedItemCount; });
+      tied = tied.filter(function (r) { return r.deedItemCount === bestTotal; });
+    }
+    awards.push({
+      id: 'allrounder', group: '핵심 어워즈', emoji: '🌈',
+      title: '올라운더 천사상', subTitle: '만능왕',
+      desc: '인사·정리·나눔·응원·급식 등 다양한 분야를 골고루 실천했어요!',
+      available: tied.length > 0,
+      metricLabel: tied.length ? (cats.length + '개 분야 중 ' + res.value + '개 분야 섭렵!') : '2개 분야 이상 기록 없음',
+      winners: tied.map(function (r) {
+        return { student: r.student, detail: catCountOf(r) + '개 분야 · 선행 ' + r.deedItemCount + '개' };
+      }),
+      extraText: ''
+    });
+  })();
+
+  // 4) 섬세한 작가상
+  (function () {
+    const res = pickMax(function (r) { return r.noteCount; }, 1);
+    awards.push({
+      id: 'writer', group: '핵심 어워즈', emoji: '✍️',
+      title: '섬세한 작가상', subTitle: '정성 메모왕',
+      desc: '기본 항목 외에 직접 쓴 ‘기타 메모’로 마음을 세심하게 남겼어요!',
+      available: res.list.length > 0,
+      metricLabel: res.list.length ? ('직접 쓴 메모 무려 ' + res.value + '건!') : '기타 메모 기록 없음',
+      winners: res.list.map(function (r) {
+        return { student: r.student, detail: '기타 메모 ' + r.noteCount + '건 작성' };
+      }),
+      extraText: ''
+    });
+  })();
+
+  // 5) 아침 햇살상 (얼리버드)
+  (function () {
+    const res = pickMax(function (r) { return r.earlyCount; }, 1);
+    awards.push({
+      id: 'earlybird', group: '핵심 어워즈', emoji: '🌅',
+      title: '아침 햇살상', subTitle: '얼리버드',
+      desc: '오전 9시 전, 이른 아침부터 부지런히 비밀 선행을 실천했어요!',
+      available: res.list.length > 0,
+      metricLabel: res.list.length ? ('아침 9시 전 선행 ' + res.value + '회!') : '오전 9시 전 기록 없음',
+      winners: res.list.map(function (r) {
+        return { student: r.student, detail: '오전 5~9시 기록 ' + r.earlyCount + '회' };
+      }),
+      extraText: ''
+    });
+  })();
+
+  // 6) 분야별 스페셜 왕
+  cats.forEach(function (c, ci) {
+    const res = pickMax(function (r) { return r.catCount[c.name] || 0; }, 1);
+    const kingTitle = CATEGORY_KING_TITLES[c.name] || (c.name + '왕');
+    awards.push({
+      id: 'cat_' + ci, group: '분야별 스페셜', emoji: c.emoji,
+      title: kingTitle, subTitle: c.name + ' 분야 1등',
+      desc: '‘' + c.name + '’ 분야에서 가장 빛나는 활약을 보여준 친구예요!',
+      available: res.list.length > 0,
+      metricLabel: res.list.length ? (c.name + ' 선행 ' + res.value + '개!') : (c.name + ' 기록 없음'),
+      winners: res.list.map(function (r) {
+        return { student: r.student, detail: c.name + ' ' + (r.catCount[c.name] || 0) + '개 실천' };
+      }),
+      extraText: ''
+    });
+  });
+
+  // 7) 명탐정 코난상 (가장 먼저 맞힌 친구 + 전체 정답자 축하)
+  (function () {
+    const detectives = students.map(function (s) { return stats[s.id]; })
+      .filter(function (r) { return r.everCorrect && r.firstCorrect; })
+      .sort(function (a, b) {
+        const am = a.firstCorrect.ts.valid ? a.firstCorrect.ts.ms : Number.MAX_SAFE_INTEGER;
+        const bm = b.firstCorrect.ts.valid ? b.firstCorrect.ts.ms : Number.MAX_SAFE_INTEGER;
+        if (am !== bm) return am - bm;
+        return a.firstCorrect.attempt - b.firstCorrect.attempt;
+      });
+    const earliest = detectives.length ? detectives[0] : null;
+    const earliestMs = earliest && earliest.firstCorrect.ts.valid ? earliest.firstCorrect.ts.ms : null;
+    const topWinners = earliest ? detectives.filter(function (r) {
+      if (earliestMs != null && r.firstCorrect.ts.valid) return r.firstCorrect.ts.ms === earliestMs;
+      return r.student.id === earliest.student.id;
+    }) : [];
+    const others = detectives.filter(function (r) {
+      return !topWinners.some(function (w) { return w.student.id === r.student.id; });
+    });
+    awards.push({
+      id: 'detective', group: '추측 투표 어워즈', emoji: '🔍',
+      title: '명탐정 코난상', subTitle: '최고의 촉',
+      desc: '나에게 몰래 선행해 준 진짜 마니또를 가장 먼저 정확히 맞혔어요!',
+      available: topWinners.length > 0,
+      metricLabel: topWinners.length ? ('총 ' + detectives.length + '명 정답 중 가장 빠른 추리!') : (totalGuesses ? '아직 정답자가 없어요' : '추측 기록 없음'),
+      winners: topWinners.map(function (r) {
+        const lbl = r.firstCorrect.ts.valid ? (r.firstCorrect.ts.shortLabel + ' 적중') : (r.firstCorrect.attempt + '번째 적중');
+        return { student: r.student, detail: lbl + ' · 진짜 마니또 간파!' };
+      }),
+      extraText: others.length ? ('함께 정답을 맞힌 명탐정들: ' + others.map(function (r) { return r.student.no + '번 ' + r.student.name; }).join(', ')) : ''
+    });
+  })();
+
+  // 8) 완벽한 007 스파이상 (완전 범죄상)
+  (function () {
+    function spyCandidates(minDeedRec) {
+      if (!pairMap) return [];
+      return students.map(function (s) { return stats[s.id]; }).filter(function (r) {
+        const tid = pairMap[r.student.id];
+        if (!tid || !stats[tid]) return false;
+        const targetRec = stats[tid];
+        return r.deedRecordCount >= minDeedRec && targetRec.guesses.length > 0 && !targetRec.everCorrect;
+      });
+    }
+    let cands = spyCandidates(2);
+    if (!cands.length) cands = spyCandidates(1);
+    let bestItems = 0, winners = [];
+    cands.forEach(function (r) {
+      if (r.deedItemCount > bestItems) { bestItems = r.deedItemCount; winners = [r]; }
+      else if (r.deedItemCount === bestItems) { winners.push(r); }
+    });
+    awards.push({
+      id: 'spy', group: '추측 투표 어워즈', emoji: '🕶️',
+      title: '완벽한 007 스파이상', subTitle: '완전 범죄상',
+      desc: '열심히 몰래 선행했는데도 받는 친구가 끝까지 전혀 눈치채지 못했어요!',
+      available: winners.length > 0,
+      metricLabel: winners.length ? ('선행 ' + bestItems + '개, 들킨 횟수 0번!') : '조건 충족 스파이 없음',
+      winners: winners.map(function (r) {
+        const t = byId[pairMap[r.student.id]];
+        return { student: r.student, detail: '선행 ' + r.deedItemCount + '개 · ' + (t ? t.name : '친구') + '에게 완전 은신!' };
+      }),
+      extraText: ''
+    });
+  })();
+
+  // 9) 억울한 용의자상 (최다 오해상)
+  (function () {
+    const res = pickMax(function (r) { return r.wrongVotesReceived; }, 1);
+    awards.push({
+      id: 'suspect', group: '추측 투표 어워즈', emoji: '😅',
+      title: '억울한 용의자상', subTitle: '최다 오해상',
+      desc: '진짜 마니또가 아닌데도 평소에 워낙 다정해서 친구들에게 가장 많이 지목됐어요!',
+      available: res.list.length > 0,
+      metricLabel: res.list.length ? ('총 ' + res.value + '표 의심! (친절함 오해 지수 폭발)') : '오해 투표 없음',
+      winners: res.list.map(function (r) {
+        const acc = Object.keys(r.accusedBySet).length;
+        return { student: r.student, detail: '오해 ' + r.wrongVotesReceived + '표 (' + acc + '명이 지목)' };
+      }),
+      extraText: ''
+    });
+  })();
+
+  // 릴레이 순서 생성
+  const relayOrder = [];
+  if (pairMap && students.length) {
+    if (st.pairings.mode === 'cycle') {
+      const visited = {};
+      let cur = students[0].id;
+      while (cur && !visited[cur] && byId[cur]) {
+        visited[cur] = 1;
+        relayOrder.push(cur);
+        cur = pairMap[cur];
+      }
+      // 혹시 빠진 학생이 있다면 뒤에 추가
+      students.forEach(function (s) { if (!visited[s.id]) relayOrder.push(s.id); });
+    } else {
+      students.forEach(function (s) { relayOrder.push(s.id); });
+    }
+  }
+
+  const relaySteps = relayOrder.map(function (gid) {
+    const gRec = stats[gid];
+    const tid = pairMap ? pairMap[gid] : null;
+    const tRec = tid ? stats[tid] : null;
+    return {
+      giver: gRec.student,
+      target: tRec ? tRec.student : null,
+      giverDeeds: gRec.deedRecords,
+      giverItemCount: gRec.deedItemCount,
+      targetGuesses: tRec ? tRec.guesses : [],
+      targetEverCorrect: tRec ? tRec.everCorrect : false,
+      targetOutcome: !tRec || !tRec.guesses.length ? 'none' : (tRec.everCorrect ? 'correct' : 'missed')
+    };
+  });
+
+  return {
+    students: students,
+    stats: stats,
+    pairMap: pairMap,
+    reverseMap: reverseMap,
+    unmatched: unmatched,
+    briefing: {
+      totalStudents: students.length,
+      totalDeedRecords: totalDeedRecords,
+      totalDeedItems: totalDeedItems,
+      activeGivers: students.filter(function (s) { return stats[s.id].deedRecordCount > 0; }).length,
+      totalGuesses: totalGuesses,
+      guessParticipants: guessParticipants,
+      correctEverStudents: correctEverStudents,
+      topDeeds: topDeeds,
+      catBreakdown: catBreakdown
+    },
+    awards: awards,
+    relayMode: st.pairings ? st.pairings.mode : 'cycle',
+    relaySteps: relaySteps
+  };
+}
+
+function buildAwardsCsvRows(showData, enabledIds) {
+  const rows = [['상 구분', '상 이름', '부제', '기록 요약', '수상자 번호', '수상자 이름', '상세']];
+  (showData.awards || []).forEach(function (a) {
+    if (!a.available) return;
+    if (enabledIds && enabledIds.indexOf(a.id) < 0) return;
+    a.winners.forEach(function (w) {
+      rows.push([a.group, a.title, a.subTitle, a.metricLabel, w.student.no, w.student.name, w.detail]);
+    });
+  });
+  return rows;
+}
+
+function buildDemoShowState(baseState) {
+  const useBase = baseState && Array.isArray(baseState.students) && baseState.students.length >= 6;
+  const students = useBase
+    ? sortStudents(baseState.students).map(function (s) { return { id: s.id, no: s.no, name: s.name }; })
+    : [
+      { id: 'd1', no: '1', name: '민서' }, { id: 'd2', no: '2', name: '도윤' },
+      { id: 'd3', no: '3', name: '서연' }, { id: 'd4', no: '4', name: '하준' },
+      { id: 'd5', no: '5', name: '지우' }, { id: 'd6', no: '6', name: '시우' },
+      { id: 'd7', no: '7', name: '하은' }, { id: 'd8', no: '8', name: '예준' }
+    ];
+  const n = students.length;
+  const cats = (baseState && baseState.deedCategories && baseState.deedCategories.length)
+    ? clone(baseState.deedCategories) : clone(DEFAULT_DEED_CATEGORIES);
+
+  // 단일 고리 짝
+  const map = {};
+  const rev = {};
+  for (let i = 0; i < n; i++) {
+    const g = students[i].id, t = students[(i + 1) % n].id;
+    map[g] = t;
+    rev[t] = g;
+  }
+
+  const rows = [];
+  const sampleNotes = ['우유 팩 정리하는 걸 도와줬어요', '책상 위에 사탕 쪽지 몰래 뒀어요', '빗자루 같이 들어줬어요', '발표 끝나고 작은 박수로 응원했어요'];
+  const days = ['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-22', '2026-12-23'];
+  let rid = 1;
+  for (let i = 0; i < n; i++) {
+    const s = students[i];
+    const trueGiverId = rev[s.id];
+    const trueGiver = students.find(function (x) { return x.id === trueGiverId; });
+    const innocent = students[(i + 2) % n];
+    const decoy = students[(i + 3) % n];
+    const countDays = i === 0 ? 5 : (i % 3 === 0 ? 4 : (i % 2 === 0 ? 3 : 2));
+    for (let d = 0; d < countDays; d++) {
+      const catObj = cats[(i + d) % cats.length];
+      const item1 = catObj.name + '::' + catObj.items[(i + d) % catObj.items.length];
+      const items = [item1];
+      if ((i === 0 && d % 2 === 0) || (i === 1 && d === 0)) {
+        const cat2 = cats[(i + d + 2) % cats.length];
+        items.push(cat2.name + '::' + cat2.items[d % cat2.items.length]);
+      }
+      // 추측 투표 시뮬레이션: 2번은 2일차에 정답, 3번은 4일차에 정답, 1번/4번 등은 오답(007 스파이 & 억울한 용의자 생성!)
+      let guessTarget = null;
+      if (i === 1 && d === 1) guessTarget = trueGiver;
+      else if (i === 2 && d >= 2) guessTarget = trueGiver;
+      else if (d === countDays - 1) guessTarget = students[0]; // 1번 친구가 인기 억울한 용의자!
+      else if (d === 0) guessTarget = innocent;
+      else guessTarget = decoy;
+      if (guessTarget && guessTarget.id !== s.id) {
+        items.push(encodeGuessItem(guessTarget.no, guessTarget.name));
+      }
+      const hour = (i === 2 || (i === 0 && d === 0)) ? '08:25' : (d % 2 === 0 ? '14:15' : '15:05');
+      const note = (i === 0 && d < 2) || (i === 3 && d === 0) ? sampleNotes[(i + d) % sampleNotes.length] : '';
+      rows.push({ id: 'demo-' + (rid++), at: days[d] + ' ' + hour + ':00', no: s.no, name: s.name, items: items, note: note });
+    }
+  }
+  return {
+    students: students,
+    pairings: { mode: 'cycle', createdAt: '2026-12-16T09:00:00+09:00', map: map },
+    deedCategories: cats,
+    deeds: { fetchedAt: new Date().toISOString(), rows: rows },
+    isDemo: true
+  };
+}
+
 /* ------------------------------ 9. 테스트용 내보내기 ------------------------------ */
 
 const __manito = {
@@ -1784,6 +2720,8 @@ const __manito = {
   normalizeState: normalizeState, defaultState: defaultState, buildPairsCsvRows: buildPairsCsvRows, buildDeedsCsvRows: buildDeedsCsvRows,
   pairingsValid: pairingsValid, encodeTeacherLink: encodeTeacherLink, encodeStudentLink: encodeStudentLink, decodeLinkPayload: decodeLinkPayload,
   parseBackup: parseBackup, makeBackupObj: makeBackupObj,
+  encodeGuessItem: encodeGuessItem, splitDeedItems: splitDeedItems, parseTimestamp: parseTimestamp,
+  computeShowData: computeShowData, buildAwardsCsvRows: buildAwardsCsvRows, buildDemoShowState: buildDemoShowState,
   DEFAULT_MISSIONS: DEFAULT_MISSIONS, DEFAULT_DEED_CATEGORIES: DEFAULT_DEED_CATEGORIES
 };
 if (typeof globalThis !== 'undefined') globalThis.__manito = __manito;
@@ -1807,10 +2745,14 @@ const teacherState = {
   pairResult: null,
   boardSearch: '',
   deedSearch: '',
+  deedFilter: 'all',
+  deedFocusId: null,
   deedOnlyWith: true,
   deedOpen: {},
+  deedLoading: false,
   intStatus: null,
-  catEdit: false
+  catEdit: false,
+  syncBusy: false
 };
 
 /* ------------------------------ 저장 ------------------------------ */
@@ -1859,10 +2801,20 @@ function toast(msg, type, ms) {
 
 let modalResolve = null;
 
+function syncBodyScroll() {
+  const ids = ['#screen-teacher', '#screen-reveal', '#screen-show', '#screen-mission'];
+  const anyOverlay = ids.some(function (sel) {
+    const el = $(sel);
+    return el && !el.classList.contains('hidden');
+  });
+  const modalOpen = !!($('#modalRoot') && $('#modalRoot').querySelector('.modal-backdrop'));
+  document.body.classList.toggle('no-scroll', anyOverlay || modalOpen);
+}
+
 function closeModal(value) {
   const root = $('#modalRoot');
   if (root) root.innerHTML = '';
-  document.body.classList.remove('no-scroll');
+  syncBodyScroll();
   const r = modalResolve;
   modalResolve = null;
   if (r) r(value === undefined ? null : value);
@@ -2164,6 +3116,41 @@ function playTone(freq, start, dur, type, gainVal) {
 function soundPop() { playTone(520, 0, 0.12, 'triangle', 0.05); playTone(780, 0.07, 0.15, 'triangle', 0.05); }
 function soundChime() { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { playTone(f, i * 0.09, 0.32, 'sine', 0.05); }); }
 function soundClick() { playTone(660, 0, 0.05, 'triangle', 0.022); }
+function soundDrumroll() {
+  if (!state.settings || state.settings.sound === false) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    // 짧은 두구두구~ 스네어 느낌 노이즈 + 피치 상승 틱
+    const count = 14;
+    for (let i = 0; i < count; i++) {
+      const t = t0 + i * (0.092 - i * 0.0022);
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(140 + i * 16, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.028 + i * 0.0025, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.065);
+    }
+  } catch (e) {}
+}
+function soundFanfare() {
+  if (!state.settings || state.settings.sound === false) return;
+  playTone(523.25, 0.00, 0.16, 'triangle', 0.055);
+  playTone(659.25, 0.11, 0.16, 'triangle', 0.055);
+  playTone(783.99, 0.22, 0.18, 'triangle', 0.06);
+  playTone(1046.5, 0.34, 0.55, 'sine', 0.065);
+  playTone(523.25, 0.34, 0.55, 'triangle', 0.032);
+  playTone(783.99, 0.34, 0.55, 'triangle', 0.032);
+}
 
 /* ------------------------------ 작은 도우미 ------------------------------ */
 
@@ -2176,10 +3163,8 @@ function fmtDateTime(iso) {
 }
 function fmtTimeText(s) {
   if (!s) return '';
-  const str = String(s);
-  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(str);
-  if (m) return m[1] + '.' + m[2] + '.' + m[3] + ' ' + m[4] + ':' + m[5];
-  return str;
+  const ts = parseTimestamp(s);
+  return ts.valid ? ts.label : String(s);
 }
 function hasBatchim(word) {
   const w = String(word || '').trim();
@@ -2589,8 +3574,8 @@ function closeReveal() {
   $('#resultPhase').classList.add('hidden');
   $('#countdownWrap').classList.add('hidden');
   $('#screen-reveal').classList.add('hidden');
-  document.body.classList.remove('no-scroll');
   reveal = null;
+  syncBodyScroll();
   if (fromTeacher) showTeacherScreen();
   else renderHome();
 }
@@ -2667,11 +3652,14 @@ function showTeacherScreen() {
 function closeTeacherScreen() {
   const sc = $('#screen-teacher');
   if (sc) sc.classList.add('hidden');
-  document.body.classList.remove('no-scroll');
+  syncBodyScroll();
   renderHome();
 }
 
-function renderTeacher() {
+function renderTeacher(opts) {
+  opts = opts || {};
+  const sc = $('#screen-teacher');
+  const prevTop = (opts.keepScroll && sc) ? sc.scrollTop : null;
   const body = $('#teacherBody');
   if (!body) return;
   $$('#teacherTabs .tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === teacherState.tab); });
@@ -2680,9 +3668,11 @@ function renderTeacher() {
   else if (teacherState.tab === 'pair') html = pairTabHtml();
   else if (teacherState.tab === 'board') html = boardTabHtml();
   else if (teacherState.tab === 'deed') html = deedTabHtml();
+  else if (teacherState.tab === 'show') html = showTabHtml();
   else html = settingsTabHtml();
   body.innerHTML = html;
   bindTeacherTab();
+  if (prevTop != null && sc) sc.scrollTop = prevTop;
 }
 
 /* =====================================================================
@@ -2795,10 +3785,19 @@ function applyRoster(students, mode) {
     toast(added + '명을 명단에 추가했어요.', 'ok');
   }
   state.students = sortStudents(state.students);
+  pruneExclusions();
   teacherState.rosterPreview = null;
   if (hadPairs) clearPairings('명단이 바뀌어서 짝을 새로 뽑아야 해요. 확인 기록도 초기화됐어요.');
   saveState();
   renderTeacher();
+}
+
+function pruneExclusions() {
+  const validIds = {};
+  state.students.forEach(function (s) { validIds[s.id] = 1; });
+  state.settings.exclusions = (state.settings.exclusions || []).filter(function (e) {
+    return e && e.from && e.to && e.from !== e.to && validIds[e.from] && validIds[e.to];
+  });
 }
 
 function clearPairings(msg) {
@@ -2898,7 +3897,18 @@ async function readXlsxRows(arrayBuffer) {
   if (ssBytes) {
     const xml = new DOMParser().parseFromString(td.decode(ssBytes), 'application/xml');
     shared = Array.prototype.slice.call(xml.getElementsByTagName('si')).map(function (si) {
-      return Array.prototype.slice.call(si.getElementsByTagName('t')).map(function (t) { return t.textContent; }).join('');
+      // <rPh>(발음 기호/후리가나) 안의 <t>는 제외하고 본문 텍스트만 합쳐요
+      let txt = '';
+      for (let k = 0; k < si.childNodes.length; k++) {
+        const ch = si.childNodes[k];
+        if (!ch || ch.nodeType !== 1) continue;
+        if (ch.localName === 't') txt += ch.textContent;
+        else if (ch.localName === 'r') {
+          const ts = ch.getElementsByTagName('t');
+          for (let ti = 0; ti < ts.length; ti++) txt += ts[ti].textContent;
+        }
+      }
+      return txt;
     });
   }
   let sheetPath = 'xl/worksheets/sheet1.xml';
@@ -3067,8 +4077,11 @@ function pairTabHtml() {
     const a = findStudent(state, ex.from), b = findStudent(state, ex.to);
     if (a && b) excl.push({ i: i, a: a, b: b, both: !!ex.both });
   });
-  const options = exInfo.sorted.map(function (s) {
+  const optionsFrom = exInfo.sorted.map(function (s) {
     return '<option value="' + s.id + '">' + esc((s.no ? s.no + '번 · ' : '') + s.name) + '</option>';
+  }).join('');
+  const optionsTo = exInfo.sorted.map(function (s, idx) {
+    return '<option value="' + s.id + '"' + (idx === 1 ? ' selected' : '') + '>' + esc((s.no ? s.no + '번 · ' : '') + s.name) + '</option>';
   }).join('');
   let resHtml = '';
   const pr = teacherState.pairResult;
@@ -3107,9 +4120,9 @@ function pairTabHtml() {
       '<h3>🚫 제외 쌍 (안 붙이기) <span class="pill">' + excl.length + '쌍</span></h3>' +
       '<p class="hint" style="margin-top:0">이 친구들끼리는 마니또로 엮이지 않게 해요. (예: 사이가 안 좋은 친구, 형제)</p>' +
       (n >= 1 ? '<form id="addExclusionForm" class="row">' +
-        '<select id="exFrom" aria-label="보내는 사람">' + options + '</select>' +
+        '<select id="exFrom" aria-label="보내는 사람">' + optionsFrom + '</select>' +
         '<span>→</span>' +
-        '<select id="exTo" aria-label="받는 사람">' + options + '</select>' +
+        '<select id="exTo" aria-label="받는 사람">' + optionsTo + '</select>' +
         '<label class="chk"><input type="checkbox" id="exBoth" checked> 반대 방향도 함께 막기 (서로 안 엮이게)</label>' +
         '<button type="submit" class="btn btn-soft btn-sm">＋ 추가</button>' +
       '</form>' : '<p class="hint">학생 명단을 먼저 만들어 주세요.</p>') +
@@ -3279,57 +4292,139 @@ function deedColorFor(catName) {
   return { color: '#8A8275', soft: '#F3EDE4', emoji: '⭐' };
 }
 
+/**
+ * 챙김이 필요한 친구 집계
+ *  - noRecv : 짝 기준으로 마니또(나를 받는 친구)가 선행을 한 건도 하지 않은 친구 (수신 0건)
+ *  - noSend : 본인이 선행 기록을 한 건도 올리지 않은 친구 (기록 0건)
+ *  - both0  : 받지도, 올리지도 않은 친구
+ */
+function computeCareSummary(stateObj, preData) {
+  const data = preData || computeShowData(stateObj || state);
+  const out = { hasPairs: !!data.pairMap, noRecv: [], noSend: [], both0: [] };
+  data.students.forEach(function (s) {
+    const rec = data.stats[s.id];
+    const sent = rec.deedRecordCount;
+    const giverId = data.reverseMap[s.id];
+    const giverRec = (out.hasPairs && giverId) ? data.stats[giverId] : null;
+    const recv = giverRec ? giverRec.deedRecordCount : null;
+    const item = { student: s, sent: sent, recv: recv };
+    if (sent === 0) out.noSend.push(item);
+    if (out.hasPairs && recv === 0) {
+      out.noRecv.push(item);
+      if (sent === 0) out.both0.push(item);
+    }
+  });
+  return out;
+}
+
+function careSummaryHtml(care) {
+  const f = teacherState.deedFilter || 'all';
+  const total = state.students.length;
+  const items = [
+    { id: 'all', cls: '', emoji: '👥', label: '전체 보기', num: total },
+    { id: 'norecv', cls: ' care-recv', emoji: '📭', label: '아직 선행을 못 받음', num: care.hasPairs ? care.noRecv.length : '–' },
+    { id: 'nosend', cls: ' care-send', emoji: '✍️', label: '아직 선행을 안 올림', num: care.noSend.length },
+    { id: 'both0', cls: ' care-both', emoji: '🫥', label: '둘 다 0건', num: care.hasPairs ? care.both0.length : '–' }
+  ];
+  const btns = items.map(function (b) {
+    const dis = (!care.hasPairs && b.id !== 'all' && b.id !== 'nosend');
+    return '<button type="button" class="care-stat' + b.cls + (f === b.id ? ' active' : '') + '" data-act="deed-filter" data-filter="' + b.id + '"' + (dis ? ' disabled' : '') + '>' +
+      '<b>' + esc(b.emoji) + ' ' + esc(b.num) + (typeof b.num === 'number' ? '명' : '') + '</b><span>' + esc(b.label) + '</span></button>';
+  }).join('');
+  const listMap = { norecv: care.noRecv, nosend: care.noSend, both0: care.both0 };
+  let chips = '';
+  if (f !== 'all') {
+    const list = listMap[f] || [];
+    if (list.length) {
+      chips = '<div class="care-chips">' + list.map(function (it) {
+        const s = it.student;
+        const sub = f === 'norecv' ? ('올림 ' + it.sent) : (f === 'nosend' ? ('받음 ' + (it.recv == null ? '-' : it.recv)) : '받음 0 · 올림 0');
+        return '<button type="button" class="care-chip" data-act="deed-focus" data-id="' + esc(s.id) + '">' + esc(s.no) + '번 ' + esc(s.name) + ' <small>' + esc(sub) + '</small></button>';
+      }).join('') + '</div>';
+    } else {
+      chips = '<div class="care-empty">🎉 ' + esc(f === 'norecv' ? '아직 선행을 못 받은 친구가 없어요!' : (f === 'nosend' ? '아직 선행을 안 올린 친구가 없어요!' : '받지도 올리지도 않은 친구가 없어요!')) + '</div>';
+    }
+  } else if (!care.hasPairs) {
+    chips = '<p class="hint" style="margin-top:8px">짝을 정하면 ‘아직 선행을 못 받은 친구’와 ‘둘 다 0건’도 한눈에 볼 수 있어요.</p>';
+  }
+  const tip = f === 'norecv' ? '💡 이 친구들은 마니또의 선행 기록이 아직 0건이에요. 받는 친구가 눈치채지 못하게 한 번 더 챙겨 보도록 살짝 알려 주세요.'
+    : (f === 'nosend' ? '💡 이 친구들은 QR로 선행 기록을 아직 올리지 않았어요. QR 화면에서 선행 기록·오늘의 추측 투표를 해 보도록 알려 주세요.'
+      : (f === 'both0' ? '💡 받지도, 올리지도 않은 친구예요. QR 기록과 마니또의 선행을 함께 챙겨 주세요.' : ''));
+  return '<div class="care-box" id="careBox">' +
+    '<div class="care-head"><span class="care-title">🫶 챙김이 필요한 친구 한눈에 보기</span>' +
+    (f !== 'all' ? '<button type="button" class="icon-btn" data-act="deed-filter" data-filter="all">전체 보기로</button>' : '') + '</div>' +
+    '<div class="care-stats">' + btns + '</div>' +
+    (tip ? '<div class="care-tip">' + esc(tip) + '</div>' : '') +
+    chips + '</div>';
+}
+
 function groupDeedsByStudent() {
-  const rows = (state.deeds && state.deeds.rows) || [];
-  const list = sortStudents(state.students);
-  const groups = list.map(function (s) { return { student: s, records: [] }; });
-  const byId = {};
-  groups.forEach(function (g) { byId[g.student.id] = g; });
-  const unmatched = [];
-  rows.forEach(function (d) {
-    const s = findStudentByNoName(state, d.no, d.name);
-    if (s && byId[s.id]) byId[s.id].records.push(d);
-    else unmatched.push(d);
+  const data = computeShowData(state);
+  const groups = data.students.map(function (s) {
+    const st = data.stats[s.id];
+    const giverId = data.reverseMap[s.id];
+    const giverRec = (data.pairMap && giverId) ? data.stats[giverId] : null;
+    return {
+      student: s,
+      records: st.deedRecords,
+      deedItemCount: st.deedItemCount,
+      guesses: st.guesses,
+      everCorrect: st.everCorrect,
+      receivedCount: giverRec ? giverRec.deedRecordCount : null
+    };
   });
-  groups.forEach(function (g) {
-    g.records.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
-  });
-  return { groups: groups, unmatched: unmatched };
+  return { groups: groups, unmatched: data.unmatched, briefing: data.briefing, reverseMap: data.reverseMap };
 }
 
 function deedGroupCardHtml(g) {
   const st = g.student;
   const target = (state.pairings && state.pairings.map[st.id]) ? findStudent(state, state.pairings.map[st.id]) : null;
   const cnt = g.records.length;
+  const gCnt = (g.guesses || []).length;
+  const hasAny = cnt > 0 || gCnt > 0;
   const open = !!teacherState.deedOpen[st.id];
   const search = norm(st.no + ' ' + st.name + ' ' + (target ? target.no + ' ' + target.name : ''));
   let body = '';
   if (open) {
     let inner = '';
     if (!cnt) {
-      inner = '<p class="hint" style="margin:0">아직 기록이 없어요.</p>';
+      inner += '<p class="hint" style="margin:0">아직 선행 기록이 없어요.</p>';
     } else {
       inner += '<div class="deed-reveal-title">' + (target
-        ? '<b>' + esc(st.name) + '</b>' + (hasBatchim(st.name) ? '이' : '가') + ' <b>' + esc(target.name) + '</b>에게 몰래 한 선행들 <b>(' + cnt + '건)</b>'
-        : '<b>' + esc(st.name) + '</b>의 선행 기록 <b>(' + cnt + '건)</b> <span class="hint" style="font-weight:700">— 짝 정보가 없어 받는 사람을 알 수 없어요</span>') + '</div>';
+        ? '<b>' + esc(st.name) + '</b>' + (hasBatchim(st.name) ? '이' : '가') + ' <b>' + esc(target.name) + '</b>에게 몰래 한 선행들 <b>(' + cnt + '회 · ' + g.deedItemCount + '개)</b>'
+        : '<b>' + esc(st.name) + '</b>의 선행 기록 <b>(' + cnt + '회 · ' + g.deedItemCount + '개)</b> <span class="hint" style="font-weight:700">— 짝 정보가 없어 받는 사람을 알 수 없어요</span>') + '</div>';
       g.records.forEach(function (d) {
-        const chips = (d.items || []).map(function (raw) {
-          const p = parseDeedItem(raw);
-          const col = deedColorFor(p.cat);
-          return '<span class="deed-chip-small" style="--col:' + esc(col.color) + ';--soft:' + esc(col.soft) + '">' + (p.cat ? esc(col.emoji) + ' ' : '') + esc(p.label) + '</span>';
+        const chips = (d.items || []).map(function (it) {
+          return '<span class="deed-chip-small" style="--col:' + esc(it.color) + ';--soft:' + esc(it.soft) + '">' + (it.cat ? esc(it.emoji) + ' ' : '') + esc(it.label) + '</span>';
         }).join('');
         inner += '<div class="deed-record">' +
-          '<div class="deed-record-time">🕒 ' + esc(fmtTimeText(d.at)) + '</div>' +
+          '<div class="deed-record-time">🕒 ' + esc(d.ts && d.ts.valid ? d.ts.label : fmtTimeText(d.at)) + '</div>' +
           (chips ? '<div class="deed-chips">' + chips + '</div>' : '') +
           (d.note ? '<div class="deed-note-small">✏️ 기타: ' + esc(d.note) + '</div>' : '') +
           '</div>';
       });
     }
+    if (gCnt > 0) {
+      const verdictCls = !state.pairings ? 'none' : (g.everCorrect ? 'ok' : 'miss');
+      const verdictTxt = !state.pairings ? '짝 미설정' : (g.everCorrect ? '정답 적중! 🎯' : '미적중');
+      const tl = g.guesses.map(function (gs) {
+        const dt = gs.ts && gs.ts.valid ? gs.ts.shortLabel : '';
+        return '<span class="guess-chip' + (gs.isCorrect ? ' ok' : '') + '">' +
+          (dt ? '<span class="g-date">' + esc(dt) + '</span> ' : '') +
+          esc(gs.targetName) + (gs.isCorrect ? ' 🎯' : '') + '</span>';
+      }).join('<span class="guess-arrow">→</span>');
+      inner += '<div class="guess-history-box">' +
+        '<div class="guess-history-title">🕵️ ' + esc(st.name) + '의 마니또 의심 변천사 <span class="guess-verdict ' + verdictCls + '">' + verdictTxt + '</span></div>' +
+        '<div class="guess-timeline">' + tl + '</div></div>';
+    }
     body = '<div class="deed-reveal-body">' + inner + '</div>';
   }
-  return '<div class="deed-reveal-row" data-s="' + esc(search) + '" data-has="' + (cnt > 0 ? '1' : '0') + '">' +
+  return '<div class="deed-reveal-row" data-id="' + esc(st.id) + '" data-s="' + esc(search) + '" data-has="' + (hasAny ? '1' : '0') + '" data-sent="' + (cnt === 0 ? '0' : '1') + '" data-recv="' + (g.receivedCount === 0 ? '0' : '1') + '">' +
     '<button type="button" class="deed-reveal-head" data-act="deed-toggle" data-id="' + st.id + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-      '<span>' + esc(st.no) + '번 · ' + esc(st.name) + ' <span class="pill" style="' + (cnt ? '' : 'background:#F1ECE4;color:#8A8275') + '">' + cnt + '건</span></span>' +
+      '<span>' + esc(st.no) + '번 · ' + esc(st.name) +
+        ' <span class="pill" style="' + (cnt ? '' : 'background:#F1ECE4;color:#8A8275') + '">선행 ' + cnt + '</span>' +
+        (gCnt ? ' <span class="pill purple">추측 ' + gCnt + '</span>' : '') +
+      '</span>' +
       '<span>' + (open ? '▲ 닫기' : '▼ 공개 카드 보기') + '</span>' +
     '</button>' + body + '</div>';
 }
@@ -3360,23 +4455,35 @@ function deedRevealListHtml() {
   if (!out) {
     out = '<div class="notice info">아직 선행 기록이 없어요. [⬇️ 선행 기록 불러오기]를 눌러 시트에서 가져와 보세요.</div>';
   }
-  return '<div class="deed-reveal-list" id="deedRevealList">' + out + '</div>' + unmatchedHtml + '<p class="hint" id="deedRevealCount"></p>';
+  return '<div class="deed-reveal-list" id="deedRevealList">' + out + '</div>' +
+    '<div class="notice info hidden" id="deedEmptyNotice">조건에 맞는 친구가 없어요. 다른 필터를 고르거나 ‘기록 있는 친구만 보기’ 체크를 해제해 보세요.</div>' +
+    unmatchedHtml + '<p class="hint" id="deedRevealCount"></p>';
 }
 
 function filterDeedRows() {
   const q = norm(teacherState.deedSearch);
+  const filter = teacherState.deedFilter || 'all';
+  const focusId = teacherState.deedFocusId || null;
   const rows = $$('#deedRevealList .deed-reveal-row');
   let shown = 0, total = 0;
   rows.forEach(function (row) {
-    const hitQ = !q || (row.dataset.s || '').indexOf(q) >= 0;
-    const hitWith = !teacherState.deedOnlyWith || row.dataset.has === '1';
-    const show = hitQ && hitWith;
+    const hitQ = focusId ? row.dataset.id === focusId : (!q || (row.dataset.s || '').indexOf(q) >= 0);
+    const hitF = filter === 'all' ? (focusId || !teacherState.deedOnlyWith || row.dataset.has === '1')
+      : (filter === 'norecv' ? row.dataset.recv === '0'
+        : (filter === 'nosend' ? row.dataset.sent === '0'
+          : (row.dataset.recv === '0' && row.dataset.sent === '0')));
+    const show = hitQ && hitF;
     row.style.display = show ? '' : 'none';
     if (row.dataset.has === '1') total++;
     if (show) shown++;
   });
+  const emptyEl = $('#deedEmptyNotice');
+  if (emptyEl) emptyEl.classList.toggle('hidden', shown > 0);
   const c = $('#deedRevealCount');
-  if (c) c.textContent = shown + '명의 공개 카드를 보여 주고 있어요 · 기록이 있는 친구 ' + total + '명' + (q ? ' (검색: “' + teacherState.deedSearch.trim() + '”)' : '');
+  if (c) {
+    const fLab = { all: '', norecv: ' · ‘선행 못 받음’만', nosend: ' · ‘선행 안 올림’만', both0: ' · ‘둘 다 0건’만' }[filter] || '';
+    c.textContent = shown + '명의 공개 카드를 보여 주고 있어요 · 기록이 있는 친구 ' + total + '명' + fLab + (focusId ? ' · 선택한 친구만' : '') + (q && !focusId ? ' (검색: “' + teacherState.deedSearch.trim() + '”)' : '');
+  }
 }
 
 function deedTabHtml() {
@@ -3387,16 +4494,16 @@ function deedTabHtml() {
   const hasDeploy = /^https?:\/\//i.test(deployUrl || '');
   let teacherLink = '', studentLink = '';
   try { if (hasExec && it.tkey) teacherLink = encodeTeacherLink(deployUrl, it.exec, it.tkey, it.rcode); } catch (e) {}
-  try { if (hasExec && it.rcode) studentLink = encodeStudentLink(deployUrl, it.exec, it.rcode); } catch (e) {}
+  try { if (hasExec && it.rcode) studentLink = encodeStudentLink(deployUrl, it.exec, it.rcode, state.settings.guessOn !== false); } catch (e) {}
   let qrHtml = '<div class="qr-empty">Apps Script /exec 주소와 학생 제출 코드(rcode),<br>배포 주소(https://…)를 넣고 [💾 연결 정보 저장]을 누르면<br>여기에 학생용 QR 코드가 만들어져요.</div>';
   if (studentLink && studentLink.indexOf('#q=') >= 0) {
     try {
       const sp = studentLink.slice(0, studentLink.indexOf('#'));
-      const hashPart = studentLink.slice(studentLink.indexOf('#'));
       if (!/^https?:\/\//i.test(sp)) {
         qrHtml = '<div class="qr-empty">⚠️ 배포 주소가 https:// 주소가 아니면 QR을 찍어도 휴대폰에서 열리지 않아요.<br>배포 주소를 먼저 넣어 주세요.</div>';
       } else {
-        const svgObj = qrSvg(hashPart, { px: 262, label: '우리 반 선행 기록 QR' });
+        // 전체 URL(studentLink)을 인코딩해야 휴대폰 카메라로 찍었을 때 웹페이지가 바로 열려요!
+        const svgObj = qrSvg(studentLink, { px: 262, dark: '#1E1D2B', label: '우리 반 선행 기록 QR' });
         qrHtml = svgObj.svg;
       }
     } catch (e) {
@@ -3412,14 +4519,14 @@ function deedTabHtml() {
     : '';
   const syncText = (it.lastRosterSync ? '마지막 명단 올리기: ' + fmtDateTime(it.lastRosterSync) : '아직 시트에 명단을 올리지 않았어요.') +
     (it.lastPairsSync ? ' · 마지막 짝표 백업: ' + fmtDateTime(it.lastPairsSync) : '');
-  const deeds = (state.deeds && state.deeds.rows) || [];
-  let withCount = 0;
-  if (deeds.length) { const g = groupDeedsByStudent(); g.groups.forEach(function (x) { if (x.records.length) withCount++; }); }
+  const showData = computeShowData(state);
+  const deedSummary = showData.briefing;
+  const care = computeCareSummary(state, showData);
+  const guessOn = state.settings.guessOn !== false;
 
   let catEditHtml = '';
   if (teacherState.catEdit) {
-    catEditHtml = '<div class="row between" style="margin-top:12px"><h3 style="margin:0">✏️ 선행 항목 편집</h3><button type="button" class="btn btn-ghost btn-sm" data-act="deed-edit-toggle">닫기</button></div>' +
-      '<p class="hint">항목을 바꾼 뒤에는 [📤 명단 올리기]를 다시 눌러야 학생 QR 화면에도 새 항목이 보여요.</p>' +
+    catEditHtml = '<p class="hint" style="margin-top:4px">항목을 바꾼 뒤에는 [📤 명단 올리기]를 다시 눌러야 학생 QR 화면에도 새 항목이 보여요.</p>' +
       (state.deedCategories || []).map(function (c, ci) {
         return '<div class="deed-cat-edit"><h4>' + esc(c.emoji) + ' ' + esc(c.name) + ' <span class="pill">' + c.items.length + '개</span></h4>' +
           c.items.map(function (it2, ii) {
@@ -3472,7 +4579,8 @@ function deedTabHtml() {
         '<div>' +
           '<h3>🧑‍🎓 학생용 QR 링크 <span class="tag">쓰기 전용 · rcode</span></h3>' +
           '<div class="link-box"><code id="studentLinkText">' + esc(studentLink || '—') + '</code><button type="button" class="btn btn-soft btn-sm" data-act="copy-student-link">복사</button></div>' +
-          '<p class="hint">학생은 이 링크(#q=)로 들어와 <b>번호를 고르고 선행을 기록만</b> 해요. 짝·다른 친구 기록·선생님 화면은 볼 수 없어요.</p>' +
+          '<p class="hint">학생은 이 링크(#q=)로 들어와 <b>선행 기록' + (guessOn ? ' + 오늘의 마니또 추측 투표' : '') + '</b>만 할 수 있어요. (짝·다른 친구 기록은 볼 수 없어요)</p>' +
+          '<label class="chk" style="margin-top:8px"><input type="checkbox" id="deedGuessToggle" ' + (guessOn ? 'checked' : '') + '> 🕵️ QR 화면에 ‘오늘의 마니또 추측 투표’ 포함 (변경 후 새 QR 사용)</label>' +
           '<h3 style="margin-top:16px">🧑‍🏫 교사용 복원 링크 <span class="tag" style="background:#FFEFD9;color:#A4670E">tkey 포함 · 선생님만</span></h3>' +
           '<div class="link-box"><code id="teacherLinkText">' + esc(teacherLink || '—') + '</code><button type="button" class="btn btn-soft btn-sm" data-act="copy-teacher-link">복사</button></div>' +
           '<p class="hint">다른 PC·태블릿에서 이 링크(#s=)를 열면 연결 정보가 자동으로 저장되고 선생님 PIN을 물어봐요. <b>학생에게 보내지 마세요.</b></p>' +
@@ -3485,16 +4593,27 @@ function deedTabHtml() {
     '</section>' +
 
     '<section class="card">' +
-      '<h2>📖 선행 기록 불러오기 · 공개 카드 <span class="pill">기록 ' + deeds.length + '건 · ' + withCount + '명</span></h2>' +
-      '<p class="hint" style="margin-top:0">공개 날, 친구를 누르면 <b>“[보낸 친구]가 [마니또]에게 몰래 한 선행들”</b>이 보여요. (짝표와 자동으로 이어 붙여요)<br>' +
+      '<h2>📖 선행·추측 기록 불러오기 · 공개 카드 <span class="pill">선행 ' + deedSummary.totalDeedRecords + '회</span> <span class="pill purple">추측 ' + deedSummary.totalGuesses + '표</span></h2>' +
+      '<p class="hint" style="margin-top:0">공개 날, 친구를 누르면 <b>선행 목록</b>과 <b>마니또 의심 변천사</b>가 함께 보여요. (재미있는 시상식·릴레이는 [🎉 공개 쇼] 탭에서!)<br>' +
         (state.deeds && state.deeds.fetchedAt ? '마지막 불러오기: ' + esc(fmtDateTime(state.deeds.fetchedAt)) : '아직 시트에서 불러오지 않았어요.') + '</p>' +
-      '<div class="row between">' +
-        '<button type="button" class="btn btn-coral" data-act="deed-fetch">⬇️ 선행 기록 불러오기</button>' +
+      '<div class="deed-kpi-strip">' +
+        '<div class="deed-kpi"><b>' + deedSummary.totalDeedItems + '개</b><span>총 선행 실천</span></div>' +
+        '<div class="deed-kpi"><b>' + deedSummary.activeGivers + '명</b><span>선행 참여 친구</span></div>' +
+        '<div class="deed-kpi purple"><b>' + deedSummary.totalGuesses + '표</b><span>오늘의 추측 투표</span></div>' +
+        '<div class="deed-kpi purple"><b>' + deedSummary.correctEverStudents + '명</b><span>정답 적중 명탐정</span></div>' +
+      '</div>' +
+      careSummaryHtml(care) +
+      '<div class="row between" style="margin-top:12px">' +
         '<div class="row" style="margin-top:0">' +
-          '<button type="button" class="btn btn-soft btn-sm" data-act="deed-csv">⬇️ 선행 CSV</button>' +
+          '<button type="button" class="btn btn-coral" data-act="deed-fetch"' + (teacherState.deedLoading ? ' disabled' : '') + '>' + (teacherState.deedLoading ? '⏳ 불러오는 중…' : '⬇️ 선행 기록 불러오기') + '</button>' +
+          '<button type="button" class="btn btn-sky btn-sm" data-act="goto-show">🎉 공개 쇼 열기</button>' +
+        '</div>' +
+        '<div class="row" style="margin-top:0">' +
+          '<button type="button" class="btn btn-soft btn-sm" data-act="deed-csv">⬇️ 선행·추측 CSV</button>' +
           '<button type="button" class="btn btn-soft btn-sm" data-act="deed-print">🖨️ 공개 카드 인쇄</button>' +
         '</div>' +
       '</div>' +
+      (teacherState.deedLoading ? '<div class="notice info">⏳ 시트에서 선행·추측 기록을 불러오고 있어요…</div>' : '') +
       '<div class="row between" style="margin-top:14px">' +
         '<input type="text" id="deedSearch" placeholder="🔎 친구 이름·번호 검색" value="' + esc(teacherState.deedSearch) + '" style="flex:1;min-width:200px">' +
         '<label class="chk"><input type="checkbox" id="deedOnlyWith" ' + (teacherState.deedOnlyWith ? 'checked' : '') + '> 기록 있는 친구만 보기</label>' +
@@ -3505,7 +4624,7 @@ function deedTabHtml() {
     '<section class="card">' +
       '<div class="row between" style="margin-top:0">' +
         '<h2 style="margin:0">✏️ 선행 항목 편집 <span class="pill">' + (state.deedCategories || []).reduce(function (a, c) { return a + c.items.length; }, 0) + '개</span></h2>' +
-        (teacherState.catEdit ? '' : '<button type="button" class="btn btn-soft btn-sm" data-act="deed-edit-toggle">항목 편집 열기</button>') +
+        '<button type="button" class="btn btn-soft btn-sm" data-act="deed-edit-toggle">' + (teacherState.catEdit ? '닫기' : '항목 편집 열기') + '</button>' +
       '</div>' +
       (teacherState.catEdit ? catEditHtml : '<p class="hint">5개 분류 · 35개 항목은 기본으로 들어 있어요. 버튼을 누르면 항목을 더하거나 뺄 수 있어요.</p>') +
     '</section>';
@@ -3518,7 +4637,8 @@ function saveIntegrationFromInputs(silent) {
   const rcode = $('#intRcode') ? $('#intRcode').value.trim() : it.rcode;
   const tkey = $('#intTkey') ? $('#intTkey').value.trim() : it.tkey;
   if (exec && !/^https?:\/\//i.test(exec)) { if (!silent) toast('Apps Script 주소는 https:// 로 시작해야 해요.', 'err'); return false; }
-  it.deployUrl = deploy;
+  if (deploy && !/^https?:\/\//i.test(deploy)) { if (!silent) toast('배포 주소는 https:// 로 시작해야 해요.', 'err'); return false; }
+  it.deployUrl = cleanBaseUrl(deploy);
   it.exec = exec;
   it.rcode = rcode;
   it.tkey = tkey;
@@ -3572,8 +4692,13 @@ async function syncRosterToSheet() {
   if (res && res.ok) {
     it.lastRosterSync = new Date().toISOString();
     saveState();
-    teacherState.intStatus = { type: 'ok', text: '✅ 명단 ' + (res.count || state.students.length) + '명을 시트에 올렸어요. 이제 학생 QR 화면에 보여요.' };
-    toast('명단을 시트에 올렸어요!', 'ok');
+    if (res.opaque) {
+      teacherState.intStatus = { type: 'warn', text: '요청은 보냈지만 응답을 확인하지 못했어요. [🔌 연결 확인]으로 시트 반영 여부를 확인해 주세요.' };
+      toast('명단 전송 요청을 보냈어요. 연결 확인으로 반영을 체크해 주세요.', 'info', 3600);
+    } else {
+      teacherState.intStatus = { type: 'ok', text: '✅ 명단 ' + (res.count || state.students.length) + '명을 시트에 올렸어요. 이제 학생 QR 화면에 보여요.' };
+      toast('명단을 시트에 올렸어요!', 'ok');
+    }
   } else {
     teacherState.intStatus = { type: 'err', text: '❌ ' + execErrorText(res) };
     toast('명단을 올리지 못했어요: ' + execErrorText(res), 'err', 3600);
@@ -3584,42 +4709,54 @@ async function syncRosterToSheet() {
 async function syncPairsToSheet() {
   if (!saveIntegrationFromInputs(true)) return;
   const it = state.integration;
+  if (!it.exec || !it.tkey) { toast('먼저 /exec 주소와 교사 키(tkey)를 넣어 주세요.', 'err'); return; }
   if (!state.pairings) { toast('아직 짝이 없어요.', 'err'); return; }
   const pairs = sortStudents(state.students).map(function (s) {
     const t = findStudent(state, state.pairings.map[s.id]);
     return t ? { no: s.no, name: s.name, targetNo: t.no, targetName: t.name } : null;
   }).filter(Boolean);
+  teacherState.intStatus = { type: 'info', text: '⏳ 짝표를 백업하고 있어요…' };
+  renderTeacher({ keepScroll: true });
   const res = await postExec(it.exec, { action: 'savePairs', tkey: it.tkey, pairs: pairs });
   if (res && res.ok) {
     it.lastPairsSync = new Date().toISOString();
     saveState();
-    toast('짝표를 시트 pairs 탭에 백업했어요.', 'ok');
+    if (res.opaque) {
+      teacherState.intStatus = { type: 'warn', text: '짝표 전송 요청을 보냈지만 응답을 확인하지 못했어요. 시트 pairs 탭에서 직접 확인해 주세요.' };
+      toast('짝표 백업 요청을 보냈어요. 시트에서 반영 여부를 확인해 주세요.', 'info', 3600);
+    } else {
+      teacherState.intStatus = { type: 'ok', text: '✅ 짝표를 시트 pairs 탭에 백업했어요.' };
+      toast('짝표를 시트 pairs 탭에 백업했어요.', 'ok');
+    }
   } else {
+    teacherState.intStatus = { type: 'err', text: '❌ 짝표 백업 실패: ' + execErrorText(res) };
     toast('짝표 백업 실패: ' + execErrorText(res), 'err', 3600);
   }
-  renderTeacher();
+  renderTeacher({ keepScroll: true });
 }
 
 async function fetchDeeds() {
+  if (teacherState.deedLoading) return;
   if (!saveIntegrationFromInputs(true)) return;
   const it = state.integration;
   if (!it.exec || !it.tkey) { toast('먼저 /exec 주소와 교사 키(tkey)를 넣어 주세요.', 'err'); return; }
-  teacherState.deedMsg = '⏳ 선행 기록을 불러오고 있어요…';
-  renderTeacher();
+  teacherState.deedLoading = true;
+  renderTeacher({ keepScroll: true });
   let res;
   try { res = await getExec(it.exec, { action: 'getDeeds', tkey: it.tkey }); }
   catch (e) { res = { ok: false, error: 'network' }; }
+  teacherState.deedLoading = false;
   if (res && res.ok) {
     const rows = (res.deeds || []).map(function (d) {
       return { id: String(d.id || ''), at: String(d.at || ''), no: String(d.no || ''), name: String(d.name || ''), items: Array.isArray(d.items) ? d.items : [], note: String(d.note || '') };
     });
     state.deeds = { fetchedAt: new Date().toISOString(), rows: rows };
     saveState();
-    toast('선행 기록 ' + rows.length + '건을 불러왔어요.', 'ok');
+    toast('기록 ' + rows.length + '건을 불러왔어요.', 'ok');
   } else {
     toast('불러오지 못했어요: ' + execErrorText(res), 'err', 3800);
   }
-  renderTeacher();
+  renderTeacher({ keepScroll: true });
 }
 
 function downloadDeedsCsv() {
@@ -3640,20 +4777,29 @@ function printDeeds() {
   res.groups.forEach(function (g) {
     const st = g.student;
     const cnt = g.records.length;
-    if (!cnt) return;
+    const gCnt = (g.guesses || []).length;
+    if (!cnt && !gCnt) return;
     const target = (state.pairings && state.pairings.map[st.id]) ? findStudent(state, state.pairings.map[st.id]) : null;
     const search = norm(st.no + ' ' + st.name + ' ' + (target ? target.no + ' ' + target.name : ''));
     if (q && search.indexOf(q) < 0) return;
     printed++;
     html += '<div class="print-section">' +
-      '<h2 style="font-size:16px;margin:0 0 4px">' + esc(st.no) + '번 ' + esc(st.name) + (target ? ' → ' + esc(target.no) + '번 ' + esc(target.name) : '') + '</h2>' +
-      '<div style="font-weight:700">' + (target
-        ? esc(st.name) + (hasBatchim(st.name) ? '이' : '가') + ' ' + esc(target.name) + '에게 몰래 한 선행들 (' + cnt + '건)'
-        : esc(st.name) + '의 선행 기록 (' + cnt + '건)') + '</div>';
-    g.records.forEach(function (d) {
-      const items = (d.items || []).map(function (raw) { const p = parseDeedItem(raw); return (p.cat ? '[' + p.cat + '] ' : '') + p.label; }).join(', ');
-      html += '<div class="print-deed-item">• ' + esc(fmtTimeText(d.at)) + ' — ' + esc(items || '(기타)') + (d.note ? ' / 기타: ' + esc(d.note) : '') + '</div>';
-    });
+      '<h2 style="font-size:16px;margin:0 0 4px">' + esc(st.no) + '번 ' + esc(st.name) + (target ? ' → ' + esc(target.no) + '번 ' + esc(target.name) : '') + '</h2>';
+    if (cnt) {
+      html += '<div style="font-weight:700">' + (target
+        ? esc(st.name) + (hasBatchim(st.name) ? '이' : '가') + ' ' + esc(target.name) + '에게 몰래 한 선행들 (' + cnt + '회 · ' + g.deedItemCount + '개)'
+        : esc(st.name) + '의 선행 기록 (' + cnt + '회 · ' + g.deedItemCount + '개)') + '</div>';
+      g.records.forEach(function (d) {
+        const items = (d.items || []).map(function (it) { return (it.cat ? '[' + it.cat + '] ' : '') + it.label; }).join(', ');
+        html += '<div class="print-deed-item">• ' + esc(d.ts && d.ts.valid ? d.ts.label : fmtTimeText(d.at)) + ' — ' + esc(items || '(기타)') + (d.note ? ' / 기타: ' + esc(d.note) : '') + '</div>';
+      });
+    }
+    if (gCnt) {
+      const gl = g.guesses.map(function (gs) {
+        return (gs.ts && gs.ts.valid ? gs.ts.shortLabel + ' ' : '') + gs.targetName + (gs.isCorrect ? '(정답)' : '');
+      }).join(' → ');
+      html += '<div class="print-guess-line">🕵️ 의심 변천사: ' + esc(gl) + '</div>';
+    }
     html += '</div>';
   });
   if (!printed) html += '<p>조건에 맞는 기록이 없어요.</p>';
@@ -3689,8 +4835,8 @@ function settingsTabHtml() {
           '<span class="hint" style="font-weight:700">결과가 나온 뒤 이 시간이 지나면 자동으로 학생 목록으로 돌아가요. 결과 화면의 ‘⏸ 잠깐 멈춤’ 버튼으로 멈출 수도 있어요.</span>' +
         '</label>' +
         '<label class="field" style="justify-content:flex-start">효과음' +
-          '<span class="chk" style="margin-top:6px"><input type="checkbox" id="soundToggle" ' + (s.sound !== false ? 'checked' : '') + '> 봉투 열 때 효과음 켜기</span>' +
-          '<span class="hint" style="font-weight:700">인터넷 없이 브라우저에서 작은 소리를 만들어요.</span>' +
+          '<span class="chk" style="margin-top:6px"><input type="checkbox" id="soundToggle" ' + (s.sound !== false ? 'checked' : '') + '> 봉투 열기·공개 쇼 효과음 켜기</span>' +
+          '<span class="hint" style="font-weight:700">인터넷 없이 브라우저에서 드럼롤·팡파르·효과음을 만들어요.</span>' +
         '</label>' +
       '</div>' +
     '</section>' +
@@ -3823,6 +4969,7 @@ async function onTeacherClick(e) {
     });
     if (!ok) return;
     state.students = state.students.filter(function (x) { return x.id !== id; });
+    pruneExclusions();
     if (state.pairings) clearPairings('명단이 바뀌어서 짝을 새로 뽑아야 해요. 확인 기록도 초기화됐어요.');
     saveState();
     renderTeacher();
@@ -3852,13 +4999,20 @@ async function onTeacherClick(e) {
     return;
   }
   if (act === 'goto-board') { setTeacherTab('board'); return; }
+  if (act === 'goto-show') { setTeacherTab('show'); return; }
+  if (act === 'show-launch-brief') { openShow('brief', false); return; }
+  if (act === 'show-launch-awards') { openShow('awards', false); return; }
+  if (act === 'show-launch-relay') { openShow('relay', false); return; }
+  if (act === 'show-launch-demo') { openShow('brief', true); return; }
+  if (act === 'awards-print') { printAwardsFromTeacher(); return; }
+  if (act === 'awards-csv') { downloadAwardsCsvFromTeacher(); return; }
   if (act === 'goto-pair') { setTeacherTab('pair'); return; }
   if (act === 'goto-home') { closeTeacherScreen(); return; }
   if (act === 're-view') {
     const s = findStudent(state, btn.dataset.id);
     if (!s) return;
     const ok = await modalDialog({
-      emoji: '👁️', title: josa(s.name, '의', '의') + ' 비밀 봉투를 다시 열까요?',
+      emoji: '👁️', title: s.name + '의 비밀 봉투를 다시 열까요?',
       body: '잊어버린 친구에게 다시 보여 줄 때 눌러 주세요.\n확인 기록은 그대로예요.',
       buttons: [{ label: '취소', value: false, style: 'btn-ghost' }, { label: '봉투 열기', value: true, style: 'btn-coral' }]
     });
@@ -3903,19 +5057,37 @@ async function onTeacherClick(e) {
   if (act === 'deed-fetch') { fetchDeeds(); return; }
   if (act === 'deed-csv') { downloadDeedsCsv(); return; }
   if (act === 'deed-print') { printDeeds(); return; }
+  if (act === 'deed-filter') {
+    const f = btn.dataset.filter || 'all';
+    const cur = teacherState.deedFilter || 'all';
+    teacherState.deedFilter = (f !== 'all' && f === cur) ? 'all' : f;
+    teacherState.deedFocusId = null;
+    teacherState.deedSearch = '';
+    renderTeacher({ keepScroll: true });
+    return;
+  }
+  if (act === 'deed-focus') {
+    const fid = btn.dataset.id;
+    if (!fid) return;
+    teacherState.deedFocusId = fid;
+    teacherState.deedOpen[fid] = true;
+    teacherState.deedSearch = '';
+    renderTeacher({ keepScroll: true });
+    const row = document.querySelector('#deedRevealList .deed-reveal-row[data-id="' + fid + '"]');
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return;
+  }
   if (act === 'deed-toggle') {
     const id = btn.dataset.id;
     teacherState.deedOpen[id] = !teacherState.deedOpen[id];
-    renderTeacher();
-    const list = $('#deedRevealList');
-    if (list && teacherState.deedSearch) filterDeedRows();
+    renderTeacher({ keepScroll: true });
     return;
   }
-  if (act === 'deed-edit-toggle') { teacherState.catEdit = !teacherState.catEdit; renderTeacher(); return; }
+  if (act === 'deed-edit-toggle') { teacherState.catEdit = !teacherState.catEdit; renderTeacher({ keepScroll: true }); return; }
   if (act === 'deed-item-del') {
     const ci = Number(btn.dataset.ci), ii = Number(btn.dataset.ii);
     const c = state.deedCategories[ci];
-    if (c && c.items[ii] != null) { c.items.splice(ii, 1); saveState(); renderTeacher(); }
+    if (c && c.items[ii] != null) { c.items.splice(ii, 1); saveState(); renderTeacher({ keepScroll: true }); }
     return;
   }
   if (act === 'deed-reset-cats') {
@@ -3977,7 +5149,7 @@ function onTeacherSubmit(e) {
     if (c.items.indexOf(val) >= 0) { toast('이미 있는 항목이에요.', 'err'); return; }
     c.items.push(val);
     saveState();
-    renderTeacher();
+    renderTeacher({ keepScroll: true });
     return;
   }
 }
@@ -4022,11 +5194,32 @@ function bindTeacherTab() {
   if (tab === 'deed') {
     const s = $('#deedSearch');
     if (s) {
-      s.addEventListener('input', function () { teacherState.deedSearch = s.value; filterDeedRows(); });
+      s.addEventListener('input', function () { teacherState.deedSearch = s.value; teacherState.deedFocusId = null; filterDeedRows(); });
       filterDeedRows();
     }
     const c = $('#deedOnlyWith');
     if (c) c.addEventListener('change', function () { teacherState.deedOnlyWith = c.checked; filterDeedRows(); });
+    const gToggle = $('#deedGuessToggle');
+    if (gToggle) gToggle.addEventListener('change', function () {
+      state.settings.guessOn = gToggle.checked;
+      saveState();
+      renderTeacher({ keepScroll: true });
+      toast(gToggle.checked ? '오늘의 추측 투표를 켰어요. 새 QR로 저장·인쇄해 주세요.' : '오늘의 추측 투표를 껐어요. 새 QR로 저장·인쇄해 주세요.', 'info', 3000);
+    });
+  }
+  if (tab === 'show') {
+    $$('[data-award-toggle]').forEach(function (chk) {
+      chk.addEventListener('change', function () {
+        const aid = chk.dataset.awardToggle;
+        const arr = (state.settings.showExcludedAwards || []).slice();
+        const idx = arr.indexOf(aid);
+        if (chk.checked && idx >= 0) arr.splice(idx, 1);
+        else if (!chk.checked && idx < 0) arr.push(aid);
+        state.settings.showExcludedAwards = arr;
+        saveState();
+        renderTeacher({ keepScroll: true });
+      });
+    });
   }
   if (tab === 'settings') {
     const mt = $('#missionToggle');
@@ -4052,37 +5245,35 @@ function bindTeacherTab() {
 function currentStudentLink() {
   const it = state.integration;
   const deployUrl = it.deployUrl || ((location.protocol === 'http:' || location.protocol === 'https:') ? location.href.split('#')[0] : '');
-  if (!/^https?:\/\//i.test(it.exec || '') || !it.rcode) return '';
-  return encodeStudentLink(deployUrl, it.exec, it.rcode);
+  if (!/^https?:\/\//i.test(it.exec || '') || !/^https?:\/\//i.test(deployUrl || '') || !it.rcode) return '';
+  return encodeStudentLink(deployUrl, it.exec, it.rcode, state.settings.guessOn !== false);
 }
 
 function downloadQrPng() {
   const link = currentStudentLink();
-  if (!link) { toast('먼저 /exec 주소와 rcode를 저장해 주세요.', 'err'); return; }
-  const hashPart = link.slice(link.indexOf('#'));
+  if (!link) { toast('먼저 https:// 배포 주소, /exec 주소, rcode를 저장해 주세요.', 'err', 3200); return; }
   try {
-    const qr = qrBuild(hashPart, 'M');
+    const qr = qrBuild(link, 'M');
     const canvas = document.createElement('canvas');
-    qrDrawToCanvas(canvas, qr, 14, 4, '#2B2A3A', '#FFFFFF');
+    qrDrawToCanvas(canvas, qr, 12, 4, '#1E1D2B', '#FFFFFF');
     canvas.toBlob(function (blob) {
       if (blob) { downloadBlob('manito-student-qr.png', blob); toast('QR 그림을 저장했어요.', 'ok'); }
       else toast('QR 그림을 만들지 못했어요.', 'err');
     }, 'image/png');
-  } catch (e) { toast('QR을 만들지 못했어요.', 'err'); }
+  } catch (e) { toast('QR을 만들지 못했어요. 주소 길이를 확인해 주세요.', 'err'); }
 }
 
 function printQr() {
   const link = currentStudentLink();
-  if (!link) { toast('먼저 /exec 주소와 rcode를 저장해 주세요.', 'err'); return; }
-  const hashPart = link.slice(link.indexOf('#'));
+  if (!link) { toast('먼저 https:// 배포 주소, /exec 주소, rcode를 저장해 주세요.', 'err', 3200); return; }
   try {
-    const svgObj = qrSvg(hashPart, { px: 420, label: '우리 반 선행 기록 QR' });
+    const svgObj = qrSvg(link, { px: 420, dark: '#1E1D2B', label: '우리 반 선행 기록 QR' });
     const html = '<h1>우리 반 선행 기록 — 학생용 QR</h1>' +
       '<div class="print-meta">휴대폰 카메라로 찍어 들어와요 · 기록은 선생님만 볼 수 있어요</div>' +
       '<div class="print-qr" style="text-align:center">' + svgObj.svg + '</div>' +
       '<p style="word-break:break-all;font-size:11px;color:#555">' + esc(link) + '</p>';
     doPrint(html);
-  } catch (e) { toast('QR을 만들지 못했어요.', 'err'); }
+  } catch (e) { toast('QR을 만들지 못했어요. 주소 길이를 확인해 주세요.', 'err'); }
 }
 /* =====================================================================
  *  선행 기록 화면 (학생용 #q= QR 모드 / 선생님 미리보기) + 해시 라우팅 + 부팅
@@ -4092,6 +5283,7 @@ const deedCtx = {
   mode: 'preview',
   exec: '',
   rcode: '',
+  guessOn: true,
   categories: [],
   roster: [],
   loading: false,
@@ -4101,6 +5293,7 @@ const deedCtx = {
   catIdx: 0,
   picks: [],
   note: '',
+  guess: null,
   sending: false,
   done: null
 };
@@ -4115,18 +5308,21 @@ function cleanHash() {
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { try { location.hash = ''; } catch (e2) {} }
 }
 
-function startDeedQr(exec, rcode) {
-  try { sessionStorage.setItem('manito-q', JSON.stringify({ exec: exec, rcode: rcode })); } catch (e) {}
+function startDeedQr(exec, rcode, guessOn) {
+  const gOn = guessOn !== false;
+  try { sessionStorage.setItem('manito-q', JSON.stringify({ exec: exec, rcode: rcode, g: gOn ? 1 : 0 })); } catch (e) {}
   appMode = 'deed';
   deedCtx.mode = 'qr';
   deedCtx.exec = exec || '';
   deedCtx.rcode = rcode || '';
+  deedCtx.guessOn = gOn;
   deedCtx.categories = clone(DEFAULT_DEED_CATEGORIES);
   deedCtx.roster = [];
   deedCtx.selected = null;
   deedCtx.catIdx = 0;
   deedCtx.picks = [];
   deedCtx.note = '';
+  deedCtx.guess = null;
   deedCtx.done = null;
   deedCtx.sending = false;
   deedCtx.offline = false;
@@ -4153,6 +5349,7 @@ function openDeedPreview() {
   deedCtx.mode = 'preview';
   deedCtx.exec = '';
   deedCtx.rcode = '';
+  deedCtx.guessOn = state.settings.guessOn !== false;
   deedCtx.categories = clone((state.deedCategories && state.deedCategories.length) ? state.deedCategories : DEFAULT_DEED_CATEGORIES);
   deedCtx.roster = state.students.length
     ? sortStudents(state.students).map(function (s) { return { no: String(s.no), name: s.name }; })
@@ -4164,6 +5361,7 @@ function openDeedPreview() {
   deedCtx.catIdx = 0;
   deedCtx.picks = [];
   deedCtx.note = '';
+  deedCtx.guess = null;
   deedCtx.done = null;
   deedCtx.sending = false;
   const sm = $('#screen-main'), st = $('#screen-teacher'), sd = $('#screen-deed');
@@ -4297,15 +5495,36 @@ function renderDeedStep2(main) {
         '<label for="deedNoteInput">✏️ 기타 (짧게 직접 쓰기)</label>' +
         '<input type="text" id="deedNoteInput" maxlength="40" placeholder="예: 친구 신발 끈 묶어주기" value="' + esc(deedCtx.note) + '">' +
       '</div>' +
+      (deedCtx.guessOn ? renderDeedGuessBoxHtml(sel) : '') +
       '<div class="deed-selected-box" id="deedSelectedBox" style="display:none"></div>' +
     '</div>' +
     '<div class="deed-submit-bar"><div class="bar-inner">' +
-      '<div class="deed-count"><b id="deedCountNum">0</b>개 선택됨</div>' +
-      '<button type="button" class="btn btn-coral btn-lg" id="deedSubmitBtn" data-deed="submit"' + (deedCtx.sending ? ' disabled' : '') + '>' + (deedCtx.sending ? '보내는 중…' : '선행 기록 보내기 🎁') + '</button>' +
+      '<div class="deed-count" id="deedCountArea"><b id="deedCountNum">0</b>개 선택됨</div>' +
+      '<button type="button" class="btn btn-coral btn-lg" id="deedSubmitBtn" data-deed="submit"' + (deedCtx.sending ? ' disabled' : '') + '>' + (deedCtx.sending ? '보내는 중…' : '기록 보내기 🎁') + '</button>' +
     '</div></div>';
   renderDeedCatTabs();
   renderDeedChips();
   renderDeedSelected();
+}
+
+function renderDeedGuessBoxHtml(sel) {
+  const curVal = deedCtx.guess ? (String(deedCtx.guess.no) + '|' + deedCtx.guess.name) : '';
+  const opts = deedCtx.roster.filter(function (r) {
+    return !(String(r.no) === String(sel.no) && String(r.name) === String(sel.name));
+  }).map(function (r) {
+    const val = String(r.no == null ? '' : r.no) + '|' + String(r.name);
+    const label = (r.no ? r.no + '번 · ' : '') + r.name;
+    return '<option value="' + esc(val) + '"' + (val === curVal ? ' selected' : '') + '>' + esc(label) + '</option>';
+  }).join('');
+  return '<div class="deed-guess-card">' +
+    '<div class="deed-guess-head"><span class="deed-guess-badge">🕵️ 선택 사항 · 비밀 추측</span></div>' +
+    '<div class="deed-guess-title">오늘의 추측: 내 마니또는 누구인 것 같나요?</div>' +
+    '<p class="deed-guess-sub">나에게 몰래 선행해 주는 친구를 골라 보세요! 공개 날에 <b>명탐정상·007 스파이상·의심 변천사</b>에 쓰여요.</p>' +
+    '<div class="deed-guess-row">' +
+      '<select id="deedGuessSelect" class="deed-guess-select" aria-label="오늘의 마니또 추측">' +
+        '<option value="">— 아직 잘 모르겠어요 (선택 안 함) —</option>' + opts +
+      '</select>' +
+    '</div></div>';
 }
 
 function renderDeedCatTabs() {
@@ -4337,25 +5556,36 @@ function renderDeedChips() {
 function renderDeedSelected() {
   const cats = deedCatList();
   const box = $('#deedSelectedBox');
-  const cntEl = $('#deedCountNum');
+  const cntArea = $('#deedCountArea');
   const note = deedCtx.note.trim();
-  const total = deedCtx.picks.length + (note ? 1 : 0);
-  if (cntEl) cntEl.textContent = String(total);
+  const deedTotal = deedCtx.picks.length + (note ? 1 : 0);
+  const hasGuess = !!(deedCtx.guessOn && deedCtx.guess);
+  if (cntArea) {
+    cntArea.innerHTML = '<b id="deedCountNum">' + deedTotal + '</b>개 선행' + (hasGuess ? ' · <span style="color:#5740CC;font-weight:900">추측 1명</span>' : '');
+  }
   if (!box) return;
-  if (!deedCtx.picks.length && !note) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  if (!deedCtx.picks.length && !note && !hasGuess) { box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = '';
-  let html = '<h3>내가 고른 선행 (' + deedCtx.picks.length + '개)</h3><div class="deed-selected-list">';
-  deedCtx.picks.forEach(function (key) {
-    const parts = key.split(':');
-    const ci = Number(parts[0]), ii = Number(parts[1]);
-    const c = cats[ci];
-    const label = c && c.items[ii];
-    if (!c || label == null) return;
-    html += '<span class="deed-sel-pill" style="--col:' + esc(c.color) + '">' + esc(c.emoji) + ' ' + esc(label) +
-      ' <button type="button" data-deed="unpick" data-key="' + key + '" aria-label="빼기">✕</button></span>';
-  });
-  html += '</div>';
-  if (note) html += '<div class="deed-note-small" style="margin-top:8px">✏️ 기타: ' + esc(note) + '</div>';
+  let html = '';
+  if (deedCtx.picks.length || note) {
+    html += '<h3>내가 고른 선행 (' + deedTotal + '개)</h3><div class="deed-selected-list">';
+    deedCtx.picks.forEach(function (key) {
+      const parts = key.split(':');
+      const ci = Number(parts[0]), ii = Number(parts[1]);
+      const c = cats[ci];
+      const label = c && c.items[ii];
+      if (!c || label == null) return;
+      html += '<span class="deed-sel-pill" style="--col:' + esc(c.color) + '">' + esc(c.emoji) + ' ' + esc(label) +
+        ' <button type="button" data-deed="unpick" data-key="' + key + '" aria-label="빼기">✕</button></span>';
+    });
+    html += '</div>';
+    if (note) html += '<div class="deed-note-small" style="margin-top:8px">✏️ 기타: ' + esc(note) + '</div>';
+  }
+  if (hasGuess) {
+    html += '<div style="margin-top:' + ((deedCtx.picks.length || note) ? '10px' : '0') + '">' +
+      '<span class="deed-guess-pill">🕵️ 오늘의 추측: ' + esc((deedCtx.guess.no ? deedCtx.guess.no + '번 ' : '') + deedCtx.guess.name) +
+      ' <button type="button" data-deed="clear-guess" aria-label="추측 지우기">✕</button></span></div>';
+  }
   box.innerHTML = html;
 }
 
@@ -4367,14 +5597,21 @@ function renderDeedDone(main) {
     chips += '<span class="deed-chip-small" style="--col:' + esc(it.color) + ';--soft:' + esc(it.soft) + '">' + esc(it.emoji || '') + ' ' + esc(it.label) + '</span>';
   });
   const cnt = (d.items || []).length + (d.note ? 1 : 0);
+  const guessDoneHtml = d.guess
+    ? '<div style="margin-top:10px"><span class="deed-guess-pill" style="margin-top:0">🕵️ 오늘의 추측: ' + esc((d.guess.no ? d.guess.no + '번 ' : '') + d.guess.name) + '</span></div>'
+    : '';
+  const subText = d.preview
+    ? '미리보기라 시트에는 저장되지 않았어요.'
+    : (d.opaque ? '전송 요청을 보냈어요! 선생님께 잘 들어갔는지 한 번 여쭤봐도 좋아요. 🤫' : '선생님이 나중에 이 기록을 볼 수 있어요. 친구에게는 비밀이에요 🤫');
   main.innerHTML = '<div class="deed-card deed-done">' +
     '<div class="big-emoji">🎉</div>' +
     '<h2>비밀 기록 완료!</h2>' +
-    '<p class="deed-sub">' + (d.preview ? '미리보기라 시트에는 저장되지 않았어요.' : '선생님이 나중에 이 기록을 볼 수 있어요. 친구에게는 비밀이에요 🤫') + '</p>' +
+    '<p class="deed-sub">' + subText + '</p>' +
     '<div class="deed-selected-box" style="text-align:left">' +
-      '<h3>' + esc((sel.no ? sel.no + '번 · ' : '') + sel.name) + ' 친구가 남긴 선행 <span class="pill">' + cnt + '개</span></h3>' +
-      '<div class="deed-chips" style="margin-top:8px">' + (chips || '<span class="hint" style="margin:0">직접 쓴 ‘기타’ 기록만 남겼어요.</span>') + '</div>' +
+      '<h3>' + esc((sel.no ? sel.no + '번 · ' : '') + sel.name) + ' 친구가 남긴 기록' + (cnt ? ' <span class="pill">선행 ' + cnt + '개</span>' : '') + (d.guess ? ' <span class="pill purple">추측 1표</span>' : '') + '</h3>' +
+      (cnt ? '<div class="deed-chips" style="margin-top:8px">' + (chips || '<span class="hint" style="margin:0">직접 쓴 ‘기타’ 기록만 남겼어요.</span>') + '</div>' : '') +
       (d.note ? '<div class="deed-note-small">✏️ 기타: ' + esc(d.note) + '</div>' : '') +
+      guessDoneHtml +
     '</div>' +
     '<div class="row" style="justify-content:center">' +
       '<button type="button" class="btn btn-coral btn-lg" data-deed="again">＋ 다른 선행 더 기록하기</button>' +
@@ -4395,6 +5632,7 @@ function onDeedClick(e) {
     deedCtx.catIdx = 0;
     deedCtx.picks = [];
     deedCtx.note = '';
+    deedCtx.guess = null;
     deedCtx.done = null;
     deedCtx.sending = false;
     soundClick();
@@ -4403,7 +5641,7 @@ function onDeedClick(e) {
     return;
   }
   if (act === 'change-student') {
-    deedCtx.selected = null; deedCtx.picks = []; deedCtx.note = ''; deedCtx.done = null;
+    deedCtx.selected = null; deedCtx.picks = []; deedCtx.note = ''; deedCtx.guess = null; deedCtx.done = null;
     renderDeedScreen();
     window.scrollTo(0, 0);
     return;
@@ -4435,13 +5673,28 @@ function onDeedClick(e) {
   }
   if (act === 'submit') { submitDeed(); return; }
   if (act === 'retry' || act === 'reload-roster') { loadDeedRoster(); return; }
-  if (act === 'again') { deedCtx.done = null; deedCtx.picks = []; deedCtx.note = ''; renderDeedScreen(); window.scrollTo(0, 0); return; }
-  if (act === 'new-student') { deedCtx.done = null; deedCtx.selected = null; deedCtx.picks = []; deedCtx.note = ''; renderDeedScreen(); window.scrollTo(0, 0); return; }
+  if (act === 'clear-guess') { deedCtx.guess = null; const selEl = $('#deedGuessSelect'); if (selEl) selEl.value = ''; renderDeedSelected(); return; }
+  if (act === 'again') { deedCtx.done = null; deedCtx.picks = []; deedCtx.note = ''; deedCtx.guess = null; renderDeedScreen(); window.scrollTo(0, 0); return; }
+  if (act === 'new-student') { deedCtx.done = null; deedCtx.selected = null; deedCtx.picks = []; deedCtx.note = ''; deedCtx.guess = null; renderDeedScreen(); window.scrollTo(0, 0); return; }
 }
 
 function onDeedInput(e) {
   if (e.target && e.target.id === 'deedNoteInput') {
     deedCtx.note = e.target.value;
+    renderDeedSelected();
+  }
+}
+
+function onDeedChange(e) {
+  if (e.target && e.target.id === 'deedGuessSelect') {
+    const val = e.target.value || '';
+    if (!val) {
+      deedCtx.guess = null;
+    } else {
+      const bar = val.indexOf('|');
+      deedCtx.guess = bar >= 0 ? { no: val.slice(0, bar), name: val.slice(bar + 1) } : { no: '', name: val };
+    }
+    soundClick();
     renderDeedSelected();
   }
 }
@@ -4457,14 +5710,15 @@ async function submitDeed() {
     return (c && label != null) ? { cat: c.name, label: label, emoji: c.emoji, color: c.color, soft: c.soft } : null;
   }).filter(Boolean);
   const note = deedCtx.note.trim().slice(0, 40);
-  if (!items.length && !note) { toast('선행을 하나 이상 골라 주세요!', 'err'); return; }
+  const guess = (deedCtx.guessOn && deedCtx.guess) ? deedCtx.guess : null;
+  if (!items.length && !note && !guess) { toast('선행을 고르거나 오늘의 마니또를 추측해 주세요!', 'err'); return; }
 
   if (deedCtx.mode !== 'qr' || !deedCtx.exec) {
     deedCtx.sending = true;
     renderDeedScreen();
     setTimeout(function () {
       deedCtx.sending = false;
-      deedCtx.done = { items: items, note: note, preview: true };
+      deedCtx.done = { items: items, note: note, guess: guess, preview: true };
       renderDeedScreen();
       window.scrollTo(0, 0);
       fireConfetti({ count: 120 });
@@ -4475,18 +5729,20 @@ async function submitDeed() {
 
   deedCtx.sending = true;
   renderDeedScreen();
+  const deedsPayload = items.map(function (it) { return it.cat + '::' + it.label; });
+  if (guess) deedsPayload.push(encodeGuessItem(guess.no, guess.name));
   const payload = {
     action: 'submit',
     rcode: deedCtx.rcode,
     no: deedCtx.selected.no,
     name: deedCtx.selected.name,
-    deeds: items.map(function (it) { return it.cat + '::' + it.label; }),
+    deeds: deedsPayload,
     note: note
   };
   const res = await postExec(deedCtx.exec, payload);
   deedCtx.sending = false;
   if (res && res.ok) {
-    deedCtx.done = { items: items, note: note, id: res.id || '', preview: false, opaque: !!res.opaque };
+    deedCtx.done = { items: items, note: note, guess: guess, id: res.id || '', preview: false, opaque: !!res.opaque };
     renderDeedScreen();
     window.scrollTo(0, 0);
     fireConfetti({ count: 140 });
@@ -4504,6 +5760,774 @@ async function submitDeed() {
   });
 }
 
+
+/* =====================================================================
+ *  6) 공개 쇼 탭 & 전체 화면 교실 TV 쇼 (#screen-show)
+ * ===================================================================== */
+
+const showCtx = {
+  open: false,
+  demo: false,
+  mode: 'brief',          // 'brief' | 'awards' | 'relay'
+  data: null,
+  enabledAwards: [],
+  awardIdx: 0,
+  awardPhase: 'idle',     // 'idle' | 'drumroll' | 'revealed'
+  awardRevealed: {},
+  awardSummary: false,
+  relayIdx: 0,
+  relayStep: 0,           // 0: clue, 1: target revealed, 2: guess timeline shown
+  relayDrum: false,
+  relayRevealed: {},
+  relayFinished: false,
+  timer: null
+};
+
+function clearShowTimer() {
+  if (showCtx.timer) { clearTimeout(showCtx.timer); showCtx.timer = null; }
+}
+
+function getEnabledAwardIds(showData) {
+  const excluded = state.settings.showExcludedAwards || [];
+  return (showData.awards || []).filter(function (a) {
+    return a.available && excluded.indexOf(a.id) < 0;
+  }).map(function (a) { return a.id; });
+}
+
+function showTabHtml() {
+  const data = computeShowData(state);
+  const bf = data.briefing;
+  const excluded = state.settings.showExcludedAwards || [];
+  const enabledCount = getEnabledAwardIds(data).length;
+  const canRelay = !!(state.pairings && data.relaySteps.length > 0);
+  const availAwards = data.awards.filter(function (a) { return a.available; }).length;
+
+  const awardPicks = data.awards.map(function (a) {
+    const isOn = a.available && excluded.indexOf(a.id) < 0;
+    return '<label class="award-pick-item ' + (a.available ? (isOn ? 'on' : '') : 'off-data') + '">' +
+      '<input type="checkbox" data-award-toggle="' + esc(a.id) + '"' + (isOn ? ' checked' : '') + (a.available ? '' : ' disabled') + '>' +
+      '<div><div class="ap-title">' + esc(a.emoji) + ' ' + esc(a.title) + '</div>' +
+      '<div class="ap-meta">' + esc(a.group) + ' · ' + esc(a.available ? a.metricLabel : a.metricLabel) + '</div></div>' +
+    '</label>';
+  }).join('');
+
+  return '<section class="card show-hero">' +
+      '<h2>🎉 공개 날 이벤트 — 마니또 공개 쇼</h2>' +
+      '<p class="hero-sub">교실 TV에 전체 화면으로 띄워 놓고, 우리 반 선행 브리핑 · 두구두구~ 어워즈 시상식 · 꼬리물기 릴레이를 한 번에 진행해요!</p>' +
+      '<div class="show-ready-grid">' +
+        '<div class="show-ready-tile"><b>' + bf.totalDeedItems + '개</b><span>총 선행 실천</span></div>' +
+        '<div class="show-ready-tile"><b>' + bf.totalGuesses + '표</b><span>오늘의 추측 투표</span></div>' +
+        '<div class="show-ready-tile"><b>' + availAwards + '개</b><span>시상 가능한 상</span></div>' +
+        '<div class="show-ready-tile"><b>' + (canRelay ? (data.relayMode === 'cycle' ? '단일 고리' : '번호순') : '미설정') + '</b><span>릴레이 방식</span></div>' +
+      '</div>' +
+      '<div class="show-launch-grid">' +
+        '<button type="button" class="show-launch-btn" data-act="show-launch-brief">' +
+          '<span class="sl-icon">📊</span><b>우리 반 브리핑 시작</b><span>총 선행 수, 인기 TOP 5, 분야별 비율을 한눈에 보여줘요.</span></button>' +
+        '<button type="button" class="show-launch-btn gold" data-act="show-launch-awards"' + (enabledCount ? '' : ' disabled') + '>' +
+          '<span class="sl-icon">🏆</span><b>어워즈 시상식 시작</b><span>드럼롤 + 폭죽과 함께 ‘무슨 왕 · 명탐정 · 007 스파이’ ' + enabledCount + '개 상을 시상해요!</span></button>' +
+        '<button type="button" class="show-launch-btn" data-act="show-launch-relay"' + (canRelay ? '' : ' disabled') + '>' +
+          '<span class="sl-icon">🔄</span><b>꼬리물기 릴레이 시작</b><span>선행 단서 → 정답 공개 → 의심 변천사 순서로 한 바퀴를 쭉 이어가요.</span></button>' +
+      '</div>' +
+      '<div class="row" style="margin-top:16px">' +
+        '<button type="button" class="btn btn-soft btn-sm" data-act="show-launch-demo">🎭 가상 데이터로 미리 체험하기</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-act="awards-print"' + (availAwards ? '' : ' disabled') + '>🖨️ 수상 결과 인쇄</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-act="awards-csv"' + (availAwards ? '' : ' disabled') + '>⬇️ 수상 결과 CSV</button>' +
+      '</div>' +
+      (!bf.totalDeedRecords && !bf.totalGuesses
+        ? '<p style="margin:10px 0 0;font-size:13px;font-weight:700;color:#FFE38E">💡 아직 불러온 선행·추측 기록이 없어요. [🌱 선행 연동·기록]에서 기록을 불러오거나, 위 ‘가상 데이터로 미리 체험하기’를 눌러 분위기를 미리 확인해 보세요!</p>'
+        : '') +
+    '</section>' +
+    '<section class="card">' +
+      '<h2>🏆 시상식에 포함할 상 고르기 <span class="pill">' + enabledCount + ' / ' + availAwards + '개 선택됨</span></h2>' +
+      '<p class="hint" style="margin-top:0">우리 반 분위기에 맞게 빼고 싶은 상은 체크를 해제하세요. 기록이 없는 상은 자동으로 비활성화돼요.</p>' +
+      '<div class="award-pick-grid">' + awardPicks + '</div>' +
+    '</section>';
+}
+
+function openShow(mode, isDemo) {
+  clearShowTimer();
+  const baseObj = isDemo ? buildDemoShowState(state) : state;
+  const data = computeShowData(baseObj);
+  showCtx.demo = !!isDemo;
+  showCtx.data = data;
+  showCtx.enabledAwards = isDemo
+    ? data.awards.filter(function (a) { return a.available; }).map(function (a) { return a.id; })
+    : getEnabledAwardIds(data);
+  if (mode === 'awards' && !showCtx.enabledAwards.length) mode = 'brief';
+  if (mode === 'relay' && !data.relaySteps.length) mode = 'brief';
+  showCtx.mode = mode || 'brief';
+  showCtx.awardIdx = 0;
+  showCtx.awardPhase = 'idle';
+  showCtx.awardRevealed = {};
+  showCtx.awardSummary = false;
+  showCtx.relayIdx = 0;
+  showCtx.relayStep = 0;
+  showCtx.relayDrum = false;
+  showCtx.relayRevealed = {};
+  showCtx.relayFinished = false;
+  showCtx.open = true;
+
+  const ts = $('#screen-teacher');
+  if (ts) ts.classList.add('hidden');
+  const ss = $('#screen-show');
+  if (ss) ss.classList.remove('hidden');
+  syncBodyScroll();
+  updateShowSoundBtn();
+  updateShowFullBtn();
+  renderShow();
+}
+
+function closeShow() {
+  clearShowTimer();
+  showCtx.open = false;
+  const ss = $('#screen-show');
+  if (ss) ss.classList.add('hidden');
+  const ts = $('#screen-teacher');
+  if (ts) ts.classList.remove('hidden');
+  syncBodyScroll();
+  renderTeacher();
+}
+
+function activeAwardsList() {
+  if (!showCtx.data) return [];
+  const ids = showCtx.enabledAwards;
+  return showCtx.data.awards.filter(function (a) { return a.available && ids.indexOf(a.id) >= 0; });
+}
+
+function updateShowSoundBtn() {
+  const b = $('#btnShowSound');
+  if (!b) return;
+  const on = state.settings.sound !== false;
+  b.textContent = on ? '🔊 소리 켜짐' : '🔇 음소거';
+}
+function updateShowFullBtn() {
+  const b = $('#btnShowFull');
+  if (!b) return;
+  const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  b.innerHTML = (on ? '🗗' : '⛶') + ' <span class="hide-sm">' + (on ? '전체 화면 끄기' : '전체 화면') + '</span>';
+}
+
+function renderShow() {
+  const main = $('#showMain');
+  if (!main || !showCtx.data) return;
+  const demoBadge = $('#showDemoBadge');
+  if (demoBadge) demoBadge.classList.toggle('hidden', !showCtx.demo);
+  $$('#screen-show .show-mode-btn').forEach(function (btn) {
+    btn.classList.toggle('active', btn.dataset.mode === showCtx.mode);
+  });
+
+  if (showCtx.mode === 'brief') renderShowBrief(main);
+  else if (showCtx.mode === 'awards') renderShowAwards(main);
+  else renderShowRelay(main);
+}
+
+function renderShowBrief(main) {
+  const bf = showCtx.data.briefing;
+  const maxDeed = bf.topDeeds.length ? bf.topDeeds[0].count : 1;
+  const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+  const topHtml = bf.topDeeds.length
+    ? '<div class="bar-list">' + bf.topDeeds.map(function (d, i) {
+      const pct = Math.max(8, Math.round(d.count / maxDeed * 100));
+      return '<div><div class="bar-item-head"><span>' + medals[i] + ' ' + esc(d.emoji) + ' ' + esc(d.label) + '</span><span class="b-cnt">' + d.count + '회</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + esc(d.color || '#FFC94D') + '"></div></div></div>';
+    }).join('') + '</div>'
+    : '<p class="stage-sub" style="margin:14px 0">아직 기록된 선행 항목이 없어요.</p>';
+
+  const maxCat = bf.catBreakdown.reduce(function (m, c) { return Math.max(m, c.count); }, 1);
+  const catHtml = bf.catBreakdown.some(function (c) { return c.count > 0; })
+    ? '<div class="bar-list">' + bf.catBreakdown.map(function (c) {
+      const pct = c.count ? Math.max(6, Math.round(c.count / maxCat * 100)) : 0;
+      return '<div><div class="bar-item-head"><span>' + esc(c.emoji) + ' ' + esc(c.name) + '</span><span class="b-cnt">' + c.count + '회 (' + c.pct + '%)</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + esc(c.color || '#7A63E8') + '"></div></div></div>';
+    }).join('') + '</div>'
+    : '<p class="stage-sub" style="margin:14px 0">아직 분야별 분포가 없어요.</p>';
+
+  const hasAwards = activeAwardsList().length > 0;
+  const hasRelay = showCtx.data.relaySteps.length > 0;
+
+  main.innerHTML =
+    '<div class="stage-head">' +
+      '<span class="stage-badge">✨ 우리 반 마니또 결산 리포트</span>' +
+      '<h1 class="stage-title">우리 반에 일어난 작은 기적들!</h1>' +
+      '<p class="stage-sub">그동안 아무도 모르게 주고받은 선행과 추측 기록을 모아 보았어요.</p>' +
+    '</div>' +
+    '<div class="brief-kpis">' +
+      '<div class="brief-kpi"><div class="bk-icon">🎁</div><div class="bk-num">' + bf.totalDeedItems + '개</div><div class="bk-label">총 선행 실천</div><div class="bk-sub">기록 ' + bf.totalDeedRecords + '회</div></div>' +
+      '<div class="brief-kpi"><div class="bk-icon">🙌</div><div class="bk-num">' + bf.activeGivers + ' / ' + bf.totalStudents + '명</div><div class="bk-label">참여한 친구</div><div class="bk-sub">전체 명단 기준</div></div>' +
+      '<div class="brief-kpi"><div class="bk-icon">🕵️</div><div class="bk-num">' + bf.totalGuesses + '표</div><div class="bk-label">오늘의 추측 투표</div><div class="bk-sub">' + bf.guessParticipants + '명 참여</div></div>' +
+      '<div class="brief-kpi"><div class="bk-icon">🎯</div><div class="bk-num">' + bf.correctEverStudents + '명</div><div class="bk-label">정답 적중 명탐정</div><div class="bk-sub">한 번이라도 맞힌 친구</div></div>' +
+    '</div>' +
+    '<div class="brief-grid">' +
+      '<section class="stage-panel"><h3>🏆 가장 많이 실천한 선행 TOP 5</h3>' + topHtml + '</section>' +
+      '<section class="stage-panel"><h3>🎨 분야별 선행 분포</h3>' + catHtml + '</section>' +
+    '</div>' +
+    '<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:4px">' +
+      (hasAwards ? '<button type="button" class="btn btn-gold-stage" data-show="mode" data-mode="awards">🏆 어워즈 시상식 시작 →</button>' : '') +
+      (hasRelay ? '<button type="button" class="btn btn-sky btn-lg" data-show="mode" data-mode="relay">🔄 꼬리물기 릴레이 바로가기</button>' : '') +
+    '</div>';
+}
+
+function renderShowAwards(main) {
+  const list = activeAwardsList();
+  if (!list.length) {
+    main.innerHTML = '<div class="award-stage-card"><div class="award-emoji">🏆</div><h2 class="award-title">시상할 상이 없어요</h2><p class="award-desc">기록을 더 불러오거나 선생님 화면에서 시상할 상을 체크해 주세요.</p>' +
+      '<button type="button" class="btn btn-sky btn-lg" data-show="mode" data-mode="brief">📊 브리핑으로 돌아가기</button></div>';
+    return;
+  }
+
+  if (showCtx.awardSummary) {
+    const cards = list.map(function (a) {
+      const names = a.winners.map(function (w) { return w.student.no + '번 ' + w.student.name; }).join(', ');
+      return '<div class="award-sum-card">' +
+        '<div class="as-head"><span>' + esc(a.emoji) + '</span><span>' + esc(a.title) + '</span></div>' +
+        '<div class="as-winners">' + esc(names) + '</div>' +
+        '<div class="as-metric">' + esc(a.metricLabel) + '</div>' +
+      '</div>';
+    }).join('');
+    main.innerHTML =
+      '<div class="stage-head">' +
+        '<span class="stage-badge">🎊 시상식 전체 결과</span>' +
+        '<h1 class="stage-title">오늘의 수상자 한눈에 보기!</h1>' +
+        '<p class="stage-sub">모두 축하해요! 보이지 않는 곳에서도 서로를 챙겨 준 우리 반이 최고예요.</p>' +
+      '</div>' +
+      '<div class="award-summary-grid">' + cards + '</div>' +
+      '<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px">' +
+        '<button type="button" class="btn btn-soft btn-lg" data-show="award-back-stage">← 시상 카드로</button>' +
+        '<button type="button" class="btn btn-soft btn-lg" data-show="awards-print">🖨️ 수상 결과 인쇄</button>' +
+        '<button type="button" class="btn btn-soft btn-lg" data-show="awards-csv">⬇️ 수상 결과 CSV</button>' +
+        (showCtx.data.relaySteps.length ? '<button type="button" class="btn btn-gold-stage" data-show="mode" data-mode="relay">🔄 꼬리물기 릴레이 시작 →</button>' : '') +
+      '</div>';
+    return;
+  }
+
+  if (showCtx.awardIdx >= list.length) showCtx.awardIdx = list.length - 1;
+  if (showCtx.awardIdx < 0) showCtx.awardIdx = 0;
+  const aw = list[showCtx.awardIdx];
+  const isRevealed = !!showCtx.awardRevealed[aw.id] || showCtx.awardPhase === 'revealed';
+  const isDrum = showCtx.awardPhase === 'drumroll';
+
+  const dots = list.map(function (a, i) {
+    const cls = i === showCtx.awardIdx ? 'active' : (showCtx.awardRevealed[a.id] ? 'done' : '');
+    return '<button type="button" class="award-dot ' + cls + '" data-show="award-jump" data-idx="' + i + '">' + esc(a.emoji) + ' ' + (i + 1) + '</button>';
+  }).join('');
+
+  let centerBody = '';
+  if (isRevealed) {
+    const plates = aw.winners.map(function (w) {
+      return '<div class="winner-plate"><div class="w-no">' + esc(w.student.no) + '번</div><div class="w-name">' + esc(w.student.name) + '</div><div class="w-detail">' + esc(w.detail) + '</div></div>';
+    }).join('');
+    centerBody = '<div class="award-winners">' + plates + '</div>' +
+      (aw.extraText ? '<div class="award-extra">🌟 ' + esc(aw.extraText) + '</div>' : '') +
+      '<div style="margin-top:22px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap">' +
+        (showCtx.awardIdx < list.length - 1
+          ? '<button type="button" class="btn btn-gold-stage" data-show="award-next">다음 시상 →</button>'
+          : '<button type="button" class="btn btn-gold-stage" data-show="award-summary">🎊 전체 수상 결과 보기</button>') +
+      '</div>';
+  } else {
+    centerBody = '<div class="award-curtain">' +
+        '<div class="qmark">' + (isDrum ? '🥁' : '?') + '</div>' +
+        '<p>' + (isDrum ? '과연 오늘의 주인공은…?!' : '누구일까요? 다 같이 외쳐 볼까요!') + '</p>' +
+      '</div>' +
+      '<button type="button" class="btn btn-gold-stage" data-show="award-reveal"' + (isDrum ? ' disabled' : '') + '>' +
+        (isDrum ? '두구두구두구… 🥁' : '🥁 두구두구~ 수상자 공개!') +
+      '</button>';
+  }
+
+  main.innerHTML =
+    '<div class="award-dots">' + dots + '</div>' +
+    '<div class="award-stage-card ' + (isDrum ? 'drumroll' : (isRevealed ? 'revealed' : '')) + '">' +
+      '<div class="award-emoji">' + esc(aw.emoji) + '</div>' +
+      '<div><span class="award-group-pill">' + esc(aw.group) + ' · ' + (showCtx.awardIdx + 1) + ' / ' + list.length + '</span></div>' +
+      '<h1 class="award-title">' + esc(aw.title) + '</h1>' +
+      '<p class="award-desc">' + esc(aw.desc) + '</p>' +
+      '<div class="award-stat-badge">✨ ' + esc(aw.metricLabel) + '</div>' +
+      centerBody +
+    '</div>' +
+    '<div class="show-footer">' +
+      '<button type="button" class="show-ctrl-btn" data-show="award-prev"' + (showCtx.awardIdx === 0 ? ' disabled' : '') + '>← 이전 상</button>' +
+      '<span class="show-footer-hint">Space / Enter / → 로 다음 진행</span>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button type="button" class="show-ctrl-btn" data-show="award-summary">📋 전체 보드</button>' +
+        '<button type="button" class="show-ctrl-btn" data-show="award-next"' + (showCtx.awardIdx >= list.length - 1 ? ' disabled' : '') + '>다음 상 →</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function revealCurrentAward() {
+  const list = activeAwardsList();
+  const aw = list[showCtx.awardIdx];
+  if (!aw || showCtx.awardPhase === 'drumroll' || showCtx.awardRevealed[aw.id]) return;
+  showCtx.awardPhase = 'drumroll';
+  soundDrumroll();
+  renderShow();
+  clearShowTimer();
+  showCtx.timer = setTimeout(function () {
+    showCtx.awardPhase = 'revealed';
+    showCtx.awardRevealed[aw.id] = true;
+    renderShow();
+    soundFanfare();
+    fireConfetti({ count: 160, power: 15 });
+    setTimeout(function () { fireConfetti({ x: window.innerWidth * 0.2, y: window.innerHeight * 0.35, count: 65, power: 11 }); }, 200);
+    setTimeout(function () { fireConfetti({ x: window.innerWidth * 0.8, y: window.innerHeight * 0.35, count: 65, power: 11 }); }, 360);
+  }, 1050);
+}
+
+function renderShowRelay(main) {
+  const steps = showCtx.data.relaySteps;
+  if (!steps.length) {
+    main.innerHTML = '<div class="relay-card" style="text-align:center"><h2>짝 정보가 없어요</h2><p class="stage-sub">선생님 화면에서 먼저 짝을 정해 주세요.</p></div>';
+    return;
+  }
+
+  if (showCtx.relayFinished) {
+    const first = steps[0].giver, last = steps[steps.length - 1].giver;
+    const modeMsg = showCtx.data.relayMode === 'cycle'
+      ? (last.name + ' → ' + first.name + ' 으로 한 바퀴가 완벽하게 이어졌어요!')
+      : ('총 ' + steps.length + '명의 마니또가 모두 공개됐어요!');
+    main.innerHTML = '<div class="relay-card relay-finish">' +
+      '<div class="big-emoji">🎊</div>' +
+      '<h1 class="stage-title" style="margin-top:8px">모든 마니또 공개 완료!</h1>' +
+      '<p class="stage-sub" style="margin-bottom:22px">' + esc(modeMsg) + '<br>서로 눈 마주치며 “고마웠어!” 하고 박수 쳐 줄까요? 👏</p>' +
+      '<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">' +
+        '<button type="button" class="btn btn-gold-stage" data-show="relay-restart">🔄 처음부터 다시 보기</button>' +
+        '<button type="button" class="btn btn-sky btn-lg" data-show="mode" data-mode="awards">🏆 어워즈 결과 보기</button>' +
+      '</div></div>';
+    return;
+  }
+
+  if (showCtx.relayIdx >= steps.length) showCtx.relayIdx = steps.length - 1;
+  if (showCtx.relayIdx < 0) showCtx.relayIdx = 0;
+  const item = steps[showCtx.relayIdx];
+  const targetOpen = !!showCtx.relayRevealed[item.giver.id] || showCtx.relayStep >= 1;
+  const guessShown = showCtx.relayStep >= 2;
+  const isCycle = showCtx.data.relayMode === 'cycle';
+
+  const chainHtml = steps.map(function (st, i) {
+    const cls = i === showCtx.relayIdx ? 'active' : (showCtx.relayRevealed[st.giver.id] ? 'done' : '');
+    const lbl = (i === showCtx.relayIdx || showCtx.relayRevealed[st.giver.id]) ? st.giver.name : st.giver.no;
+    return '<button type="button" class="chain-node ' + cls + '" data-show="relay-jump" data-idx="' + i + '">' + esc(lbl) + '</button>';
+  }).join('<span class="chain-sep">→</span>') + (isCycle ? '<span class="chain-sep">↩</span>' : '');
+
+  let clueHtml = '';
+  if (!item.giverDeeds.length) {
+    clueHtml = '<p class="stage-sub" style="margin:6px 0">아직 저장된 선행 기록이 없어요. (현장에서 직접 힌트를 한 마디 들려줘도 좋아요!)</p>';
+  } else {
+    clueHtml = '<div class="relay-deed-list">' + item.giverDeeds.map(function (d) {
+      const chips = (d.items || []).map(function (it) {
+        return '<span class="relay-chip" style="--col:' + esc(it.color) + '">' + esc(it.emoji) + ' ' + esc(it.label) + '</span>';
+      }).join('');
+      return '<div class="relay-deed-row">' +
+        '<div class="relay-deed-time">🕒 ' + esc(d.ts && d.ts.valid ? d.ts.label : fmtTimeText(d.at)) + '</div>' +
+        (chips ? '<div class="relay-deed-chips">' + chips + '</div>' : '') +
+        (d.note ? '<div class="relay-note">✏️ 기타: ' + esc(d.note) + '</div>' : '') +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  let guessBoxHtml = '';
+  if (targetOpen && guessShown && item.target) {
+    let inner = '';
+    if (!item.targetGuesses.length) {
+      inner = '<div style="color:rgba(255,255,255,.8);font-weight:700">추측 투표 기록이 없어요.</div>';
+    } else {
+      const chips = item.targetGuesses.map(function (gs) {
+        const dt = gs.ts && gs.ts.valid ? gs.ts.shortLabel : '';
+        return '<span class="relay-guess-chip' + (gs.isCorrect ? ' ok' : '') + '">' +
+          (dt ? '<span class="g-date">' + esc(dt) + '</span>' : '') +
+          esc(gs.targetName) + (gs.isCorrect ? ' 🎯 정답!' : '') + '</span>';
+      }).join('<span class="chain-sep">→</span>');
+      inner = '<div class="guess-timeline">' + chips + '</div>';
+    }
+    const vBadge = item.targetOutcome === 'correct'
+      ? '<span class="guess-verdict ok">🎉 명탐정 적중!</span>'
+      : (item.targetOutcome === 'missed' ? '<span class="guess-verdict miss">🕶️ 완벽한 은신! 끝까지 못 맞힘</span>' : '<span class="guess-verdict none">기록 없음</span>');
+    guessBoxHtml = '<div class="relay-guess-box"><h4>🕵️ 과연 ' + esc(item.target.name) + ' 친구는 ' + esc(item.giver.name) + '를 눈치챘을까? ' + vBadge + '</h4>' + inner + '</div>';
+  }
+
+  let ctaHtml = '';
+  if (!targetOpen) {
+    ctaHtml = '<button type="button" class="btn btn-gold-stage" data-show="relay-action"' + (showCtx.relayDrum ? ' disabled' : '') + '>' +
+      (showCtx.relayDrum ? '두구두구두구… 🥁' : '🥁 정답 공개! 마니또는 누구?') + '</button>';
+  } else if (item.targetGuesses.length && !guessShown) {
+    ctaHtml = '<button type="button" class="btn btn-sky btn-lg" style="font-size:19px;padding:15px 28px" data-show="relay-action">🕵️ ' + esc(item.target.name) + '의 의심 변천사 보기!</button>';
+  } else if (showCtx.relayIdx < steps.length - 1) {
+    const nextGiver = steps[showCtx.relayIdx + 1].giver;
+    ctaHtml = '<button type="button" class="btn btn-gold-stage" data-show="relay-action">다음 주인공: ' + esc(nextGiver.name) + '의 마니또는? →</button>';
+  } else {
+    ctaHtml = '<button type="button" class="btn btn-gold-stage" data-show="relay-action">🎊 한 바퀴 완성! 마무리하기</button>';
+  }
+
+  const jumpOpts = steps.map(function (st, i) {
+    return '<option value="' + i + '"' + (i === showCtx.relayIdx ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(st.giver.no + '번 ' + st.giver.name) + '</option>';
+  }).join('');
+
+  main.innerHTML =
+    '<div class="relay-chain">' + chainHtml + '</div>' +
+    '<div class="relay-card' + (showCtx.relayDrum ? ' drumroll' : '') + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
+        '<span class="stage-badge">' + (isCycle ? '🌀 단일 고리 릴레이' : '🎲 번호순 공개') + ' · ' + (showCtx.relayIdx + 1) + ' / ' + steps.length + '</span>' +
+        '<span style="color:rgba(255,255,255,.75);font-weight:800;font-size:14px">선행 ' + item.giverDeeds.length + '회 · ' + item.giverItemCount + '개</span>' +
+      '</div>' +
+      '<div class="relay-pair-banner">' +
+        '<div class="relay-person giver"><div class="rp-role">보내는 친구</div><div class="rp-name">' + esc(item.giver.name) + '</div></div>' +
+        '<div class="relay-arrow">──▶</div>' +
+        (targetOpen && item.target
+          ? '<div class="relay-person target-open"><div class="rp-role">마니또 (받는 친구)</div><div class="rp-name">' + esc(item.target.name) + '</div></div>'
+          : '<div class="relay-person mystery"><div class="rp-role">마니또 (받는 친구)</div><div class="rp-name">' + (showCtx.relayDrum ? '🥁' : '???') + '</div></div>') +
+      '</div>' +
+      '<div class="relay-clues"><h4>🎁 ' + esc(item.giver.name) + ' 친구가 몰래 한 선행 단서</h4>' + clueHtml + '</div>' +
+      guessBoxHtml +
+      '<div style="margin-top:22px;display:flex;justify-content:center">' + ctaHtml + '</div>' +
+    '</div>' +
+    '<div class="show-footer">' +
+      '<button type="button" class="show-ctrl-btn" data-show="relay-prev"' + (showCtx.relayIdx === 0 ? ' disabled' : '') + '>← 이전 친구</button>' +
+      '<select id="showRelayJump" class="show-jump-select" aria-label="친구로 바로 이동">' + jumpOpts + '</select>' +
+      '<button type="button" class="show-ctrl-btn" data-show="relay-next"' + (showCtx.relayIdx >= steps.length - 1 ? ' disabled' : '') + '>다음 친구 →</button>' +
+    '</div>';
+}
+
+function advanceRelayAction() {
+  const steps = showCtx.data.relaySteps;
+  const item = steps[showCtx.relayIdx];
+  if (!item || showCtx.relayDrum) return;
+  if (!showCtx.relayRevealed[item.giver.id] && showCtx.relayStep === 0) {
+    showCtx.relayDrum = true;
+    soundDrumroll();
+    renderShow();
+    clearShowTimer();
+    showCtx.timer = setTimeout(function () {
+      showCtx.relayDrum = false;
+      showCtx.relayRevealed[item.giver.id] = true;
+      showCtx.relayStep = item.targetGuesses.length ? 1 : 2;
+      renderShow();
+      soundFanfare();
+      fireConfetti({ count: 135, power: 13 });
+    }, 850);
+    return;
+  }
+  if (item.targetGuesses.length && showCtx.relayStep < 2) {
+    showCtx.relayStep = 2;
+    soundPop();
+    renderShow();
+    if (item.targetOutcome === 'correct') fireConfetti({ count: 90, power: 11 });
+    return;
+  }
+  if (showCtx.relayIdx < steps.length - 1) {
+    showCtx.relayIdx++;
+    const nextItem = steps[showCtx.relayIdx];
+    showCtx.relayStep = showCtx.relayRevealed[nextItem.giver.id] ? 2 : 0;
+    soundClick();
+    renderShow();
+  } else {
+    showCtx.relayFinished = true;
+    soundFanfare();
+    fireConfetti({ count: 220, power: 16 });
+    renderShow();
+  }
+}
+
+function onShowClick(e) {
+  const el = e.target.closest('[data-show]');
+  if (!el) return;
+  const act = el.dataset.show;
+  clearShowTimer();
+  showCtx.awardPhase = showCtx.awardPhase === 'drumroll' ? 'idle' : showCtx.awardPhase;
+  showCtx.relayDrum = false;
+
+  if (act === 'mode') {
+    const m = el.dataset.mode;
+    if (m === 'awards' && !activeAwardsList().length) { toast('시상할 상이 없어요.', 'info'); return; }
+    if (m === 'relay' && !showCtx.data.relaySteps.length) { toast('짝 정보가 없어서 릴레이를 열 수 없어요.', 'info'); return; }
+    showCtx.mode = m;
+    showCtx.awardSummary = false;
+    renderShow();
+    return;
+  }
+  if (act === 'award-reveal') { revealCurrentAward(); return; }
+  if (act === 'award-prev') {
+    if (showCtx.awardIdx > 0) { showCtx.awardIdx--; showCtx.awardPhase = 'idle'; renderShow(); }
+    return;
+  }
+  if (act === 'award-next') {
+    const list = activeAwardsList();
+    if (showCtx.awardIdx < list.length - 1) { showCtx.awardIdx++; showCtx.awardPhase = 'idle'; renderShow(); }
+    else { showCtx.awardSummary = true; renderShow(); }
+    return;
+  }
+  if (act === 'award-jump') {
+    showCtx.awardIdx = Number(el.dataset.idx) || 0;
+    showCtx.awardPhase = 'idle';
+    showCtx.awardSummary = false;
+    renderShow();
+    return;
+  }
+  if (act === 'award-summary') { showCtx.awardSummary = true; renderShow(); return; }
+  if (act === 'award-back-stage') { showCtx.awardSummary = false; renderShow(); return; }
+  if (act === 'awards-print') { printAwardsData(showCtx.data, showCtx.enabledAwards, showCtx.demo); return; }
+  if (act === 'awards-csv') {
+    downloadText('manito-awards-' + stamp() + '.csv', toCsv(buildAwardsCsvRows(showCtx.data, showCtx.enabledAwards)), 'text/csv');
+    toast('수상 결과 CSV를 받았어요.', 'ok');
+    return;
+  }
+  if (act === 'relay-action') { advanceRelayAction(); return; }
+  if (act === 'relay-prev') {
+    if (showCtx.relayIdx > 0) {
+      showCtx.relayIdx--;
+      const it = showCtx.data.relaySteps[showCtx.relayIdx];
+      showCtx.relayStep = showCtx.relayRevealed[it.giver.id] ? 2 : 0;
+      showCtx.relayFinished = false;
+      renderShow();
+    }
+    return;
+  }
+  if (act === 'relay-next') {
+    const steps = showCtx.data.relaySteps;
+    if (showCtx.relayIdx < steps.length - 1) {
+      showCtx.relayIdx++;
+      const it = steps[showCtx.relayIdx];
+      showCtx.relayStep = showCtx.relayRevealed[it.giver.id] ? 2 : 0;
+      showCtx.relayFinished = false;
+      renderShow();
+    }
+    return;
+  }
+  if (act === 'relay-jump') {
+    showCtx.relayIdx = Number(el.dataset.idx) || 0;
+    const it = showCtx.data.relaySteps[showCtx.relayIdx];
+    showCtx.relayStep = showCtx.relayRevealed[it.giver.id] ? 2 : 0;
+    showCtx.relayFinished = false;
+    renderShow();
+    return;
+  }
+  if (act === 'relay-restart') {
+    showCtx.relayIdx = 0; showCtx.relayStep = 0; showCtx.relayRevealed = {}; showCtx.relayFinished = false;
+    renderShow();
+    return;
+  }
+}
+
+function onShowChange(e) {
+  if (e.target && e.target.id === 'showRelayJump') {
+    showCtx.relayIdx = Number(e.target.value) || 0;
+    const it = showCtx.data.relaySteps[showCtx.relayIdx];
+    showCtx.relayStep = showCtx.relayRevealed[it.giver.id] ? 2 : 0;
+    showCtx.relayFinished = false;
+    renderShow();
+  }
+}
+
+function printAwardsData(data, enabledIds, isDemo) {
+  const awards = (data.awards || []).filter(function (a) {
+    return a.available && (!enabledIds || enabledIds.indexOf(a.id) >= 0);
+  });
+  if (!awards.length) { toast('인쇄할 수상 결과가 없어요.', 'err'); return; }
+  const rows = awards.map(function (a) {
+    const names = a.winners.map(function (w) { return w.student.no + '번 ' + w.student.name + ' (' + w.detail + ')'; }).join('<br>');
+    return '<tr><td>' + esc(a.group) + '</td><td><b>' + esc(a.emoji + ' ' + a.title) + '</b><br><span style="color:#666;font-size:11px">' + esc(a.subTitle) + '</span></td><td>' + names + '</td><td>' + esc(a.metricLabel) + '</td></tr>';
+  }).join('');
+  const html = '<h1>우리 반 마니또 어워즈 — 수상 결과표' + (isDemo ? ' (가상 체험)' : '') + '</h1>' +
+    '<div class="print-meta">' + esc(fmtDateTime(new Date().toISOString())) + ' 인쇄 · 총 ' + awards.length + '개 부문</div>' +
+    '<table><thead><tr><th>구분</th><th>상 이름</th><th>수상자</th><th>기록</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  doPrint(html);
+}
+
+function printAwardsFromTeacher() {
+  const data = computeShowData(state);
+  printAwardsData(data, getEnabledAwardIds(data), false);
+}
+function downloadAwardsCsvFromTeacher() {
+  const data = computeShowData(state);
+  const ids = getEnabledAwardIds(data);
+  if (!ids.length) { toast('저장할 수상 결과가 없어요.', 'err'); return; }
+  downloadText('manito-awards-' + stamp() + '.csv', toCsv(buildAwardsCsvRows(data, ids)), 'text/csv');
+  toast('수상 결과 CSV를 받았어요.', 'ok');
+}
+
+/* =====================================================================
+ *  7) 오늘의 미션 · 비밀 힌트 보드 (#screen-mission)
+ *     전자칠판 공용 화면 — 학생 실명·번호·짝 정보는 절대 표시하지 않아요.
+ * ===================================================================== */
+
+const MISSION_HINT_PRESETS = [
+  '내 마니또 번호는 홀수일까, 짝수일까?',
+  '내 마니또의 번호는 14번보다 클까, 작을까?',
+  '오늘 선행을 했으면 QR로 추측 투표도 해보기!',
+  '내 마니또는 어느 분야 선행을 가장 많이 했을까?',
+  '내 마니또는 아침형? 오후형?',
+  '내 마니또가 해 준 선행은 모두 몇 개일까?'
+];
+
+const missionCtx = { open: false, editing: false };
+
+function missionBoardSettings() {
+  if (!state.settings.missionBoard || typeof state.settings.missionBoard !== 'object') {
+    state.settings.missionBoard = { mission: '', hintOn: true, hint: '', badgeType: 'none', badgeN: 2 };
+  }
+  return state.settings.missionBoard;
+}
+
+function missionPool() {
+  const ms = (state.settings.missions || []).filter(Boolean);
+  return ms.length ? ms : DEFAULT_MISSIONS;
+}
+
+function pickBoardMission() {
+  const pool = missionPool();
+  const mb = missionBoardSettings();
+  let pick = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && pick === mb.mission) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+  return pick;
+}
+
+function missionBadgeText(mb) {
+  if (mb.badgeType === 'day') return '활동 ' + mb.badgeN + '일차';
+  if (mb.badgeType === 'dday') return mb.badgeN > 0 ? ('공개까지 D-' + mb.badgeN) : '오늘 공개! D-DAY';
+  return '';
+}
+
+function openMissionBoard() {
+  const mb = missionBoardSettings();
+  if (!mb.mission) { mb.mission = pickBoardMission(); saveState(); }
+  missionCtx.open = true;
+  missionCtx.editing = false;
+  const t = $('#screen-teacher'); if (t) t.classList.add('hidden');
+  const m = $('#screen-mission'); if (m) m.classList.remove('hidden');
+  const ed = $('#missionEditor'); if (ed) ed.classList.remove('open');
+  renderMissionBoard();
+  updateMissionFullBtn();
+  syncBodyScroll();
+}
+
+function closeMissionBoard() {
+  if (!missionCtx.open) return;
+  missionCtx.open = false;
+  missionCtx.editing = false;
+  const m = $('#screen-mission'); if (m) m.classList.add('hidden');
+  const t = $('#screen-teacher'); if (t) t.classList.remove('hidden');
+  syncBodyScroll();
+  renderTeacher({ keepScroll: true });
+}
+
+function toggleMissionEditor() {
+  missionCtx.editing = !missionCtx.editing;
+  const ed = $('#missionEditor');
+  if (ed) ed.classList.toggle('open', missionCtx.editing);
+  if (missionCtx.editing) renderMissionEditor();
+  updateMissionEditorBtn();
+}
+
+function updateMissionEditorBtn() {
+  const b = $('#btnMissionEdit');
+  if (b) b.textContent = missionCtx.editing ? '✏️ 편집 닫기' : '⚙️ 편집';
+}
+
+function updateMissionFullBtn() {
+  const b = $('#btnMissionFull');
+  if (!b) return;
+  const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  b.innerHTML = (on ? '🗗' : '⛶') + ' <span class="hide-sm">' + (on ? '전체 화면 끄기' : '전체 화면') + '</span>';
+}
+
+function renderMissionBoard() {
+  const main = $('#missionMain');
+  if (!main) return;
+  const mb = missionBoardSettings();
+  const badge = missionBadgeText(mb);
+  const hint = mb.hint || '';
+  main.innerHTML =
+    (badge ? '<div class="mission-badge">📅 ' + esc(badge) + '</div>' : '') +
+    '<div class="mission-block">' +
+      '<div class="mission-kicker">🌞 오늘의 공통 미션</div>' +
+      '<h1 class="mission-title">' + esc(mb.mission || '') + '</h1>' +
+    '</div>' +
+    (mb.hintOn && hint
+      ? '<div class="mission-hint-card"><div class="mission-hint-kicker">🕵️ 오늘의 간단 힌트</div><div class="mission-hint-text">' + esc(hint) + '</div></div>'
+      : '') +
+    '<div class="mission-footer-hint">Space / → 다음 미션 뽑기 · Esc 닫기 · ⚙️ 편집에서 힌트·일차 바꾸기</div>';
+  updateMissionEditorBtn();
+}
+
+function renderMissionEditor() {
+  const ed = $('#missionEditor');
+  if (!ed) return;
+  const mb = missionBoardSettings();
+  const presets = MISSION_HINT_PRESETS.map(function (h) {
+    return '<option value="' + esc(h) + '"' + (h === mb.hint ? ' selected' : '') + '>' + esc(h) + '</option>';
+  }).join('');
+  ed.innerHTML = '<div class="mission-ed-grid">' +
+      '<label class="mission-ed-field">오늘의 공통 미션 (한 줄 직접 수정)<input type="text" id="mbMission" class="m-input" maxlength="120" value="' + esc(mb.mission) + '"></label>' +
+      '<div class="mission-ed-row"><button type="button" class="show-ctrl-btn" data-mboard="mission-random">🎲 다른 미션 뽑기</button></div>' +
+      '<label class="mission-ed-field">힌트 표시 <span class="chk"><input type="checkbox" id="mbHintOn"' + (mb.hintOn ? ' checked' : '') + '> 힌트 보여 주기</span></label>' +
+      '<label class="mission-ed-field">힌트 프리셋 고르기<select id="mbHintPreset" class="m-input"><option value="">— 직접 입력하거나 고르세요 —</option>' + presets + '</select></label>' +
+      '<label class="mission-ed-field">힌트 직접 입력<input type="text" id="mbHint" class="m-input" maxlength="140" value="' + esc(mb.hint) + '" placeholder="예: 내 마니또 번호는 홀수일까, 짝수일까?"></label>' +
+      '<div class="mission-ed-row"><button type="button" class="show-ctrl-btn" data-mboard="hint-random">🎲 힌트 프리셋 랜덤</button></div>' +
+      '<label class="mission-ed-field">일차 · D-day 배지<select id="mbBadgeType" class="m-input"><option value="none"' + (mb.badgeType === 'none' ? ' selected' : '') + '>표시 안 함</option><option value="day"' + (mb.badgeType === 'day' ? ' selected' : '') + '>활동 N일차</option><option value="dday"' + (mb.badgeType === 'dday' ? ' selected' : '') + '>공개까지 D-N</option></select></label>' +
+      '<label class="mission-ed-field">숫자 (N)<input type="number" id="mbBadgeN" class="m-input" min="0" max="99" value="' + esc(mb.badgeN) + '"></label>' +
+    '</div>' +
+    '<p class="mission-ed-warn">⚠️ 전자칠판에 그대로 크게 보여요. 학생 이름·번호·짝 정보는 적지 마세요. (공통 미션·힌트 문구·일차 배지만 표시돼요)</p>';
+}
+
+function onMissionEditorInput(e) {
+  const t = e.target;
+  if (!t) return;
+  const mb = missionBoardSettings();
+  if (t.id === 'mbMission') {
+    mb.mission = t.value.slice(0, 120);
+    saveState();
+    renderMissionBoard();
+  } else if (t.id === 'mbHint') {
+    mb.hint = t.value.slice(0, 140);
+    saveState();
+    renderMissionBoard();
+  } else if (t.id === 'mbBadgeN') {
+    const n = parseInt(t.value, 10);
+    mb.badgeN = isNaN(n) ? 0 : Math.min(99, Math.max(0, n));
+    saveState();
+    renderMissionBoard();
+  }
+}
+
+function onMissionEditorChange(e) {
+  const t = e.target;
+  if (!t) return;
+  const mb = missionBoardSettings();
+  if (t.id === 'mbMission') {
+    mb.mission = t.value.trim().slice(0, 120) || mb.mission;
+    saveState(); renderMissionBoard();
+  } else if (t.id === 'mbHintOn') {
+    mb.hintOn = t.checked;
+    saveState(); renderMissionBoard();
+  } else if (t.id === 'mbHintPreset') {
+    if (t.value) { mb.hint = t.value; mb.hintOn = true; saveState(); renderMissionEditor(); renderMissionBoard(); }
+  } else if (t.id === 'mbHint') {
+    mb.hint = t.value.trim().slice(0, 140);
+    saveState(); renderMissionBoard();
+  } else if (t.id === 'mbBadgeType') {
+    mb.badgeType = (t.value === 'day' || t.value === 'dday') ? t.value : 'none';
+    saveState(); renderMissionBoard();
+  } else if (t.id === 'mbBadgeN') {
+    const n = parseInt(t.value, 10);
+    mb.badgeN = isNaN(n) ? 0 : Math.min(99, Math.max(0, n));
+    saveState(); renderMissionBoard();
+  }
+}
+
+function onMissionEditorClick(e) {
+  const b = e.target.closest('[data-mboard]');
+  if (!b) return;
+  const act = b.dataset.mboard;
+  const mb = missionBoardSettings();
+  if (act === 'mission-random') {
+    mb.mission = pickBoardMission();
+    saveState(); renderMissionEditor(); renderMissionBoard();
+  } else if (act === 'hint-random') {
+    let h = MISSION_HINT_PRESETS[Math.floor(Math.random() * MISSION_HINT_PRESETS.length)];
+    if (MISSION_HINT_PRESETS.length > 1 && h === mb.hint) h = MISSION_HINT_PRESETS[(MISSION_HINT_PRESETS.indexOf(h) + 1) % MISSION_HINT_PRESETS.length];
+    mb.hint = h; mb.hintOn = true;
+    saveState(); renderMissionEditor(); renderMissionBoard();
+  }
+}
+
 /* ------------------------------ 해시(#s=, #q=) 라우팅 ------------------------------ */
 
 function handleHashOnLoad() {
@@ -4516,6 +6540,13 @@ function handleHashOnLoad() {
     if (p.tkey) state.integration.tkey = p.tkey;
     if (p.rcode) state.integration.rcode = p.rcode;
     saveState();
+    try { sessionStorage.removeItem('manito-q'); } catch (e) {}
+    appMode = 'main';
+    const sd = $('#screen-deed'), sm = $('#screen-main');
+    if (sd) sd.classList.add('hidden');
+    if (sm) sm.classList.remove('hidden');
+    document.title = '우리 반 마니또 🎁';
+    renderHome();
     toast('선생님 연결 정보를 이 기기에 저장했어요.', 'ok', 3000);
     setTimeout(function () { openTeacherFlow('deed'); }, 350);
     return true;
@@ -4523,7 +6554,7 @@ function handleHashOnLoad() {
   if (h.indexOf('#q=') === 0) {
     const p = decodeLinkPayload('q', h.slice(3));
     cleanHash();
-    if (p) { startDeedQr(p.exec, p.rcode); return true; }
+    if (p) { startDeedQr(p.exec, p.rcode, p.guessOn); return true; }
     appMode = 'deed';
     const sm = $('#screen-main'), sd = $('#screen-deed');
     if (sm) sm.classList.add('hidden');
@@ -4538,6 +6569,59 @@ function handleHashOnLoad() {
 /* ------------------------------ 부팅 ------------------------------ */
 
 function onGlobalKey(e) {
+  if (missionCtx.open) {
+    if (e.key === 'Escape') { e.preventDefault(); closeMissionBoard(); return; }
+    const mtag = e.target && e.target.tagName;
+    if (mtag === 'INPUT' || mtag === 'TEXTAREA' || mtag === 'SELECT') return;
+    if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && mtag !== 'BUTTON') {
+      e.preventDefault();
+      const mb = missionBoardSettings();
+      mb.mission = pickBoardMission();
+      saveState();
+      renderMissionBoard();
+      if (missionCtx.editing) renderMissionEditor();
+      return;
+    }
+    return;
+  }
+  if (showCtx.open) {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === 'Escape') { e.preventDefault(); closeShow(); return; }
+    if (showCtx.mode === 'awards' && !showCtx.awardSummary) {
+      const list = activeAwardsList();
+      const aw = list[showCtx.awardIdx];
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (aw && !showCtx.awardRevealed[aw.id]) revealCurrentAward();
+        else if (showCtx.awardIdx < list.length - 1) { showCtx.awardIdx++; showCtx.awardPhase = 'idle'; renderShow(); }
+        else { showCtx.awardSummary = true; renderShow(); }
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (showCtx.awardIdx < list.length - 1) { showCtx.awardIdx++; showCtx.awardPhase = 'idle'; renderShow(); }
+        else { showCtx.awardSummary = true; renderShow(); }
+        return;
+      }
+      if (e.key === 'ArrowLeft' && showCtx.awardIdx > 0) {
+        e.preventDefault(); showCtx.awardIdx--; showCtx.awardPhase = 'idle'; renderShow(); return;
+      }
+    } else if (showCtx.mode === 'relay' && !showCtx.relayFinished) {
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+        e.preventDefault(); advanceRelayAction(); return;
+      }
+      if (e.key === 'ArrowLeft' && showCtx.relayIdx > 0) {
+        e.preventDefault();
+        showCtx.relayIdx--;
+        const it = showCtx.data.relaySteps[showCtx.relayIdx];
+        showCtx.relayStep = showCtx.relayRevealed[it.giver.id] ? 2 : 0;
+        renderShow();
+        return;
+      }
+    }
+    return;
+  }
   if (reveal) {
     if (reveal.phase === 'envelope' && (e.key === ' ' || e.key === 'Enter' || e.code === 'Space' || e.code === 'Enter')) {
       e.preventDefault();
@@ -4553,7 +6637,7 @@ function onGlobalKey(e) {
   }
   if (e.key === 'Escape') {
     const root = $('#modalRoot');
-    if (root && root.querySelector('.modal') && !root.querySelector('.pin-modal') && !root.querySelector('.pin-modal')) closeModal(null);
+    if (root && root.querySelector('.modal') && !root.querySelector('.pin-modal')) closeModal(null);
   }
 }
 
@@ -4567,8 +6651,8 @@ function boot() {
   on('#btnTeacher', 'click', function () { openTeacherFlow(); });
   on('#btnTeacherClose', 'click', closeTeacherScreen);
   on('#btnFullscreen', 'click', toggleFullscreen);
-  document.addEventListener('fullscreenchange', updateFullscreenLabel);
-  document.addEventListener('webkitfullscreenchange', updateFullscreenLabel);
+  document.addEventListener('fullscreenchange', function () { updateFullscreenLabel(); updateShowFullBtn(); updateMissionFullBtn(); });
+  document.addEventListener('webkitfullscreenchange', function () { updateFullscreenLabel(); updateShowFullBtn(); updateMissionFullBtn(); });
   on('#teacherTabs', 'click', function (e) {
     const t = e.target.closest('.tab');
     if (t && t.dataset.tab) setTeacherTab(t.dataset.tab);
@@ -4576,6 +6660,37 @@ function boot() {
   on('#teacherBody', 'click', onTeacherClick);
   on('#teacherBody', 'submit', onTeacherSubmit);
   on('#teacherBody', 'change', onTeacherChange);
+  on('#teacherBody', 'keydown', function (e) {
+    const t = e.target;
+    if (!t || (!t.classList.contains('r-no-in') && !t.classList.contains('r-name-in'))) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const row = t.closest('[data-row]');
+      const saveBtn = row && row.querySelector('[data-act="save-edit"]');
+      if (saveBtn) saveBtn.click();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      teacherState.editingId = null;
+      renderTeacher({ keepScroll: true });
+    }
+  });
+  on('#screen-show', 'click', onShowClick);
+  on('#screen-show', 'change', onShowChange);
+  on('#btnShowClose', 'click', closeShow);
+  on('#btnMissionBoard', 'click', openMissionBoard);
+  on('#btnMissionClose', 'click', closeMissionBoard);
+  on('#btnMissionFull', 'click', toggleFullscreen);
+  on('#btnMissionEdit', 'click', toggleMissionEditor);
+  on('#missionEditor', 'click', onMissionEditorClick);
+  on('#missionEditor', 'input', onMissionEditorInput);
+  on('#missionEditor', 'change', onMissionEditorChange);
+  on('#btnShowFull', 'click', toggleFullscreen);
+  on('#btnShowSound', 'click', function () {
+    state.settings.sound = !(state.settings.sound !== false);
+    saveState();
+    updateShowSoundBtn();
+    if (state.settings.sound) soundClick();
+  });
   on('#homeMain', 'click', function (e) {
     const c = e.target.closest('[data-sid]');
     if (c) onStudentCardClick(c.dataset.sid);
@@ -4586,6 +6701,7 @@ function boot() {
   on('#btnPause', 'click', togglePause);
   on('#deedMain', 'click', onDeedClick);
   on('#deedMain', 'input', onDeedInput);
+  on('#deedMain', 'change', onDeedChange);
   on('#btnDeedPreviewExit', 'click', exitDeedPreview);
   document.addEventListener('keydown', onGlobalKey);
 
@@ -4593,7 +6709,7 @@ function boot() {
     let q = null;
     try { q = JSON.parse(sessionStorage.getItem('manito-q') || 'null'); } catch (e) {}
     if (q && q.exec && q.rcode) {
-      startDeedQr(q.exec, q.rcode);
+      startDeedQr(q.exec, q.rcode, q.g !== 0);
     } else {
       appMode = 'main';
       renderHome();
