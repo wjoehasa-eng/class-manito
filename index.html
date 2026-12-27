@@ -1624,7 +1624,7 @@ function defaultState() {
     checked: {},
     settings: defaultSettings(),
     pin: null,
-    integration: { exec: '', rcode: '', tkey: '', deployUrl: '', lastRosterSync: null, lastPairsSync: null },
+    integration: { exec: '', rcode: '', tkey: '', deployUrl: '', lastRosterSync: null, lastPairsSync: null, lastSheetCount: null },
     deeds: { fetchedAt: null, rows: [] },
     deedCategories: clone(DEFAULT_DEED_CATEGORIES),
     ui: { lastTeacherTab: 'roster' }
@@ -1672,7 +1672,8 @@ function normalizeState(raw) {
     out.integration = {
       exec: String(i.exec || ''), rcode: String(i.rcode || ''), tkey: String(i.tkey || ''),
       deployUrl: String(i.deployUrl || ''),
-      lastRosterSync: i.lastRosterSync || null, lastPairsSync: i.lastPairsSync || null
+      lastRosterSync: i.lastRosterSync || null, lastPairsSync: i.lastPairsSync || null,
+      lastSheetCount: (typeof i.lastSheetCount === 'number' && isFinite(i.lastSheetCount) && i.lastSheetCount >= 0) ? Math.floor(i.lastSheetCount) : null
     };
   }
   if (raw.deeds && typeof raw.deeds === 'object' && Array.isArray(raw.deeds.rows)) {
@@ -2722,6 +2723,7 @@ const __manito = {
   parseBackup: parseBackup, makeBackupObj: makeBackupObj,
   encodeGuessItem: encodeGuessItem, splitDeedItems: splitDeedItems, parseTimestamp: parseTimestamp,
   computeShowData: computeShowData, buildAwardsCsvRows: buildAwardsCsvRows, buildDemoShowState: buildDemoShowState,
+  pullRosterFromSheet: pullRosterFromSheet, rosterSignature: rosterSignature, cleanSheetRoster: cleanSheetRoster,
   DEFAULT_MISSIONS: DEFAULT_MISSIONS, DEFAULT_DEED_CATEGORIES: DEFAULT_DEED_CATEGORIES
 };
 if (typeof globalThis !== 'undefined') globalThis.__manito = __manito;
@@ -2752,7 +2754,8 @@ const teacherState = {
   deedLoading: false,
   intStatus: null,
   catEdit: false,
-  syncBusy: false
+  syncBusy: false,
+  rosterPulling: false
 };
 
 /* ------------------------------ 저장 ------------------------------ */
@@ -3315,14 +3318,29 @@ function renderHome() {
   if (!main) return;
   const total = state.students.length;
   if (!total) {
+    if (teacherState.rosterPulling) {
+      main.innerHTML = '<div class="center-card" aria-live="polite">' +
+        '<div class="spinner"></div>' +
+        '<h2>시트에서 명단을 불러오는 중이에요…</h2>' +
+        '<p>선생님이 시트에 올려 둔 명단을 이 기기로 가져오고 있어요.<br>잠시만 기다려 주세요.</p>' +
+        '</div>';
+      return;
+    }
+    const it = state.integration || {};
+    const canPull = !!(it.exec && it.rcode);
     main.innerHTML = '<div class="center-card">' +
       '<div class="center-emoji">🎁</div>' +
       '<h2>아직 명단이 없어요</h2>' +
       '<p>선생님이 명단을 넣고 마니또 짝을 정하면,<br>여기에서 내 마니또를 확인할 수 있어요!</p>' +
-      '<div class="row"><button type="button" class="btn btn-coral btn-lg" id="btnEmptyTeacher">🔒 선생님 모드 열기</button></div>' +
+      '<div class="row">' +
+        (canPull ? '<button type="button" class="btn btn-sky btn-lg" id="btnHomePullRoster">⬇️ 시트에서 명단 불러오기</button>' : '') +
+        '<button type="button" class="btn btn-coral btn-lg" id="btnEmptyTeacher">🔒 선생님 모드 열기</button>' +
+      '</div>' +
       '</div>';
     const b = $('#btnEmptyTeacher');
     if (b) b.addEventListener('click', function () { openTeacherFlow(); });
+    const pr = $('#btnHomePullRoster');
+    if (pr) pr.addEventListener('click', function () { pullRosterFromSheet({ force: true }); });
     return;
   }
   if (!state.pairings) {
@@ -3647,6 +3665,9 @@ function showTeacherScreen() {
   teacherState.tab = state.ui.lastTeacherTab || 'roster';
   renderTeacher();
   sc.scrollTop = 0;
+  if (!state.students.length && state.integration.exec && state.integration.rcode && !teacherState.rosterPulling) {
+    pullRosterFromSheet({ silent: true });
+  }
 }
 
 function closeTeacherScreen() {
@@ -3715,9 +3736,15 @@ function previewRosterHtml(pv) {
 function rosterTabHtml() {
   const list = sortStudents(state.students);
   const pv = teacherState.rosterPreview;
+  const it0 = state.integration || {};
+  const canPull0 = !!(it0.exec && it0.rcode);
   const rowsHtml = list.length
     ? list.map(rosterRowHtml).join('')
-    : '<div class="notice info">아직 명단이 없어요. 위에서 엑셀·CSV 파일을 올리거나, 엑셀에서 복사해 붙여넣어 주세요.</div>';
+    : (teacherState.rosterPulling
+      ? '<div class="notice info">⏳ 시트에서 명단을 불러오는 중이에요…</div>'
+      : '<div class="notice info">아직 명단이 없어요. 위에서 엑셀·CSV 파일을 올리거나, 엑셀에서 복사해 붙여넣어 주세요.' +
+        (canPull0 ? '<div class="row"><button type="button" class="btn btn-sky btn-sm" data-act="pull-roster">⬇️ 시트에서 명단 불러오기</button></div>' : '') +
+        '</div>');
   return '<section class="card">' +
     '<h2>👥 학생 명단 <span class="pill">' + state.students.length + '명</span></h2>' +
     '<div class="grid-2">' +
@@ -4518,7 +4545,11 @@ function deedTabHtml() {
       ' 휴대폰 카메라로 QR을 찍어 열려면 이 HTML 파일을 GitHub Pages 같은 <b>https:// 주소</b>에 올리고, 그 주소를 ‘배포 주소’에 넣어 주세요. (PC 교실 TV에 띄워서 쓰는 건 지금 상태로도 돼요)</div>'
     : '';
   const syncText = (it.lastRosterSync ? '마지막 명단 올리기: ' + fmtDateTime(it.lastRosterSync) : '아직 시트에 명단을 올리지 않았어요.') +
-    (it.lastPairsSync ? ' · 마지막 짝표 백업: ' + fmtDateTime(it.lastPairsSync) : '');
+    (it.lastPairsSync ? ' · 마지막 짝표 백업: ' + fmtDateTime(it.lastPairsSync) : '') +
+    (typeof it.lastSheetCount === 'number' ? ' · 시트 명단 ' + it.lastSheetCount + '명' : '');
+  const shrinkWarn = (typeof it.lastSheetCount === 'number' && it.lastSheetCount > state.students.length && state.students.length > 0)
+    ? '<div class="notice warn">⚠️ 시트에는 <b>' + it.lastSheetCount + '명</b>이 있는데 이 기기 명단은 <b>' + state.students.length + '명</b>이에요. 이대로 [⬆️ 명단 올리기]를 누르면 시트 명단이 ' + state.students.length + '명으로 줄어요. 먼저 [⬇️ 시트에서 명단 불러오기]로 확인해 보세요.</div>'
+    : '';
   const showData = computeShowData(state);
   const deedSummary = showData.briefing;
   const care = computeCareSummary(state, showData);
@@ -4558,11 +4589,13 @@ function deedTabHtml() {
 
     '<section class="card">' +
       '<h2>📤 명단·짝표 시트에 올리기</h2>' +
-      '<p class="hint" style="margin-top:0">학생 QR 화면은 시트 <b>roster</b> 탭의 번호·이름을 읽어요. 명단이나 선행 항목을 바꾸면 꼭 다시 올려 주세요.</p>' +
+      '<p class="hint" style="margin-top:0">학생 QR 화면은 시트 <b>roster</b> 탭의 번호·이름을 읽어요. 명단이나 선행 항목을 바꾸면 꼭 다시 올려 주세요. 새 기기·공용 PC에서는 [⬇️ 시트에서 명단 불러오기]로 시트 명단을 그대로 가져와요.</p>' +
       '<div class="row">' +
-        '<button type="button" class="btn btn-sky" data-act="sync-roster">⬆️ 명단 올리기 (' + state.students.length + '명)</button>' +
+        '<button type="button" class="btn btn-sky" data-act="pull-roster"' + (teacherState.rosterPulling ? ' disabled' : '') + '>' + (teacherState.rosterPulling ? '⏳ 시트에서 불러오는 중…' : '⬇️ 시트에서 명단 불러오기') + '</button>' +
+        '<button type="button" class="btn btn-soft" data-act="sync-roster">⬆️ 명단 올리기 (' + state.students.length + '명)</button>' +
         '<button type="button" class="btn btn-soft" data-act="sync-pairs" ' + (state.pairings ? '' : 'disabled') + '>⬆️ 짝표 백업 (선택)</button>' +
       '</div>' +
+      shrinkWarn +
       '<p class="hint">' + esc(syncText) + '</p>' +
     '</section>' +
 
@@ -4662,7 +4695,8 @@ async function testIntegration() {
     if (it.rcode) {
       const roster = await getExec(it.exec, { action: 'roster', rcode: it.rcode });
       if (roster && roster.ok) {
-        teacherState.intStatus = { type: 'ok', text: '✅ 연결됐어요! 시트 명단에 ' + roster.count + '명이 있어요.' + (roster.count === 0 ? ' [명단 올리기]를 눌러 주세요.' : '') };
+        if (typeof roster.count === 'number') { it.lastSheetCount = roster.count; saveState(); }
+        teacherState.intStatus = { type: 'ok', text: '✅ 연결됐어요! 시트 명단에 ' + roster.count + '명이 있어요.' + (roster.count === 0 ? ' [명단 올리기]를 눌러 주세요.' : (state.students.length === 0 ? ' [⬇️ 시트에서 명단 불러오기]를 누르면 이 기기로 가져와요.' : '')) };
       } else {
         teacherState.intStatus = { type: 'warn', text: '연결은 됐지만 학생 코드(rcode)가 시트와 달라요: ' + execErrorText(roster) };
       }
@@ -4675,11 +4709,184 @@ async function testIntegration() {
   renderTeacher();
 }
 
+/* ---------- 시트 roster → 이 기기로 명단 불러오기 ---------- */
+
+function normalizeSheetCategories(raw) {
+  if (!Array.isArray(raw) || !raw.length) return [];
+  return raw.map(function (c) {
+    c = c || {};
+    return {
+      name: String(c.name || '').slice(0, 12),
+      emoji: String(c.emoji || '⭐').slice(0, 4),
+      color: String(c.color || '#FF7A6B'),
+      soft: String(c.soft || '#FFF1ED'),
+      items: Array.isArray(c.items) ? c.items.map(function (x) { return String(x).slice(0, 40); }).filter(Boolean) : []
+    };
+  }).filter(function (c) { return c.name; });
+}
+
+function cleanSheetRoster(raw) {
+  const out = [];
+  const seen = {};
+  (Array.isArray(raw) ? raw : []).forEach(function (s) {
+    if (!s) return;
+    const name = String(s.name == null ? '' : s.name).trim().slice(0, 20);
+    if (!name) return;
+    const no = String(s.no == null ? '' : s.no).trim();
+    const key = no + '|' + name;
+    if (seen[key]) return;
+    seen[key] = 1;
+    out.push({ no: no, name: name });
+  });
+  return sortStudents(out);
+}
+
+function rosterSignature(list) {
+  return sortStudents(list || []).map(function (s) {
+    return String(s.no == null ? '' : s.no).trim() + '|' + String(s.name == null ? '' : s.name).trim();
+  }).join('\n');
+}
+
+function studentsFromSheetRoster(sheetList) {
+  const oldIds = {};
+  state.students.forEach(function (s) { oldIds[String(s.no).trim() + '|' + s.name] = s.id; });
+  return sortStudents(sheetList.map(function (s) {
+    return { id: oldIds[s.no + '|' + s.name] || uid('s'), no: s.no, name: s.name };
+  }));
+}
+
+function refreshRosterViews() {
+  renderHome();
+  const sc = $('#screen-teacher');
+  if (sc && !sc.classList.contains('hidden')) renderTeacher({ keepScroll: true });
+}
+
+/**
+ * 시트 roster 탭에서 명단을 읽어 온다.
+ * - silent:true(자동): 이 기기 명단이 비어 있을 때만 채운다. 이미 명단이 있으면 절대 덮어쓰지 않는다.
+ * - force:true(수동 버튼): 기기 명단과 시트 명단이 다르면 확인 후 덮어쓴다.
+ * 실패·빈 응답 때는 기존 명단을 그대로 둔다.
+ */
+async function pullRosterFromSheet(opts) {
+  opts = opts || {};
+  const silent = opts.silent === true;
+  if (!silent && !saveIntegrationFromInputs(true)) return { ok: false, error: 'invalid_integration' };
+  const it = state.integration;
+  if (!it.exec || !it.rcode) {
+    if (!silent) {
+      teacherState.intStatus = { type: 'err', text: '❌ Apps Script /exec 주소와 학생 제출 코드(rcode)를 먼저 넣어 주세요.' };
+      refreshRosterViews();
+      toast('먼저 Apps Script /exec 주소와 학생 제출 코드(rcode)를 넣어 주세요.', 'err', 3200);
+    }
+    return { ok: false, error: 'no_integration' };
+  }
+  if (teacherState.rosterPulling) return { ok: false, error: 'busy' };
+  teacherState.rosterPulling = true;
+  if (!silent) teacherState.intStatus = { type: 'info', text: '⏳ 시트에서 명단을 불러오고 있어요…' };
+  refreshRosterViews();
+  let res = null;
+  try { res = await getExec(it.exec, { action: 'roster', rcode: it.rcode }); }
+  catch (e) { res = { ok: false, error: 'network' }; }
+  teacherState.rosterPulling = false;
+  if (!res || !res.ok) {
+    if (!silent) {
+      const msg = execErrorText(res);
+      teacherState.intStatus = { type: 'err', text: '❌ 시트 명단을 불러오지 못했어요: ' + msg };
+      refreshRosterViews();
+      toast('명단을 불러오지 못했어요: ' + msg, 'err', 3800);
+    } else {
+      refreshRosterViews();
+    }
+    return { ok: false, error: (res && res.error) || 'unknown' };
+  }
+  const list = cleanSheetRoster(res.students);
+  if (Array.isArray(res.students)) it.lastSheetCount = list.length;
+  const cats = normalizeSheetCategories(res.categories);
+  if (!list.length) {
+    saveState();
+    if (!silent) {
+      teacherState.intStatus = { type: 'warn', text: '시트의 명단(roster)이 비어 있어요. 이 기기 명단을 [⬆️ 명단 올리기]로 올려 주세요.' };
+      refreshRosterViews();
+      toast('시트의 명단이 비어 있어요. [⬆️ 명단 올리기]로 먼저 올려 주세요.', 'info', 3400);
+    } else {
+      refreshRosterViews();
+    }
+    return { ok: true, count: 0, applied: false };
+  }
+  if (!state.students.length) {
+    state.students = studentsFromSheetRoster(list);
+    pruneExclusions();
+    if (cats.length) state.deedCategories = cats;
+    it.lastSheetCount = list.length;
+    saveState();
+    teacherState.intStatus = { type: 'ok', text: '✅ 시트에서 명단 ' + state.students.length + '명을 불러왔어요.' };
+    refreshRosterViews();
+    toast(silent ? ('시트에서 명단 ' + state.students.length + '명을 자동으로 불러왔어요.') : ('시트에서 명단 ' + state.students.length + '명을 불러왔어요.'), 'ok', 3000);
+    return { ok: true, count: state.students.length, applied: true };
+  }
+  if (silent) {
+    // 이미 이 기기에 명단이 있으면 자동 호출은 건드리지 않는다.
+    it.lastSheetCount = list.length;
+    saveState();
+    refreshRosterViews();
+    return { ok: true, count: list.length, applied: false, keptLocal: true };
+  }
+  const sheetSig = rosterSignature(list);
+  const localSig = rosterSignature(state.students);
+  if (sheetSig === localSig) {
+    if (cats.length) state.deedCategories = cats;
+    it.lastSheetCount = list.length;
+    saveState();
+    teacherState.intStatus = { type: 'ok', text: '✅ 시트 명단과 이미 같아요. (' + state.students.length + '명)' };
+    refreshRosterViews();
+    toast('시트 명단과 이미 같아요. (' + state.students.length + '명' + (cats.length ? ' · 선행 항목도 맞췄어요' : '') + ')', 'ok', 2800);
+    return { ok: true, count: state.students.length, applied: false, same: true };
+  }
+  const ok = await modalDialog({
+    emoji: '⬇️',
+    title: '시트 명단으로 바꿀까요?',
+    body: '이 기기에 있는 명단은 ' + state.students.length + '명, 시트 명단은 ' + list.length + '명이에요.\n' +
+      '바꾸면 이 기기의 명단이 시트 명단으로 덮어써져요.' + (state.pairings ? '\n(이미 정한 짝과 확인 기록도 초기화돼요)' : ''),
+    buttons: [
+      { label: '취소', value: false, style: 'btn-ghost' },
+      { label: '시트 명단으로 바꾸기', value: true, style: 'btn-coral' }
+    ]
+  });
+  if (!ok) { refreshRosterViews(); return { ok: true, count: list.length, applied: false, canceled: true }; }
+  const hadPairs = !!state.pairings;
+  const oldIds = state.students.map(function (s) { return s.id; }).sort().join(',');
+  state.students = studentsFromSheetRoster(list);
+  const newIds = state.students.map(function (s) { return s.id; }).sort().join(',');
+  pruneExclusions();
+  if (cats.length) state.deedCategories = cats;
+  it.lastSheetCount = list.length;
+  if (hadPairs) clearPairings(oldIds !== newIds ? '명단이 바뀌어서 짝을 새로 뽑아야 해요. 확인 기록도 초기화됐어요.' : null);
+  saveState();
+  teacherState.intStatus = { type: 'ok', text: '✅ 시트에서 명단 ' + state.students.length + '명을 불러왔어요.' };
+  refreshRosterViews();
+  toast('시트에서 명단 ' + state.students.length + '명을 불러왔어요.', 'ok', 3000);
+  return { ok: true, count: state.students.length, applied: true };
+}
+
 async function syncRosterToSheet() {
   if (!saveIntegrationFromInputs(true)) return;
   const it = state.integration;
   if (!it.exec || !it.tkey) { toast('먼저 /exec 주소와 교사 키(tkey)를 넣어 주세요.', 'err'); return; }
   if (!state.students.length) { toast('명단이 비어 있어요. 먼저 명단을 만들어 주세요.', 'err'); return; }
+  if (typeof it.lastSheetCount === 'number' && it.lastSheetCount > state.students.length) {
+    const ok = await modalDialog({
+      emoji: '⚠️',
+      title: '시트 명단이 줄어들어요',
+      body: '시트에는 ' + it.lastSheetCount + '명이 있었는데 이 기기 명단은 ' + state.students.length + '명이에요.\n' +
+        '이대로 올리면 시트의 roster 탭이 ' + state.students.length + '명으로 바뀌어요.\n' +
+        '공용 PC처럼 명단 일부만 들어 있을 때는 먼저 [⬇️ 시트에서 명단 불러오기]를 눌러 주세요.',
+      buttons: [
+        { label: '취소', value: false, style: 'btn-ghost' },
+        { label: '이대로 올리기', value: true, style: 'btn-danger' }
+      ]
+    });
+    if (!ok) return;
+  }
   teacherState.intStatus = { type: 'info', text: '⏳ 명단을 올리고 있어요…' };
   renderTeacher();
   const payload = {
@@ -4691,6 +4898,7 @@ async function syncRosterToSheet() {
   const res = await postExec(it.exec, payload);
   if (res && res.ok) {
     it.lastRosterSync = new Date().toISOString();
+    if (!res.opaque) it.lastSheetCount = state.students.length;
     saveState();
     if (res.opaque) {
       teacherState.intStatus = { type: 'warn', text: '요청은 보냈지만 응답을 확인하지 못했어요. [🔌 연결 확인]으로 시트 반영 여부를 확인해 주세요.' };
@@ -5045,6 +5253,7 @@ async function onTeacherClick(e) {
     return;
   }
   if (act === 'ping') { testIntegration(); return; }
+  if (act === 'pull-roster') { pullRosterFromSheet({ force: true }); return; }
   if (act === 'sync-roster') { syncRosterToSheet(); return; }
   if (act === 'sync-pairs') { syncPairsToSheet(); return; }
   if (act === 'gen-rcode') { const el = $('#intRcode'); if (el) el.value = makeRcode(); toast('새 학생 제출 코드를 만들었어요. [저장]하고 시트 config 탭도 바꿔 주세요.', 'info', 3200); return; }
@@ -5401,7 +5610,23 @@ async function loadDeedRoster() {
   }
   deedCtx.loading = false;
   if (res && res.ok) {
-    deedCtx.roster = Array.isArray(res.students) ? res.students : [];
+    const sheetList = Array.isArray(res.students) ? res.students : [];
+    if (!sheetList.length) {
+      // 응답이 일시적으로 빈 명단이면 이미 갖고 있던 명단을 지우지 않는다.
+      let cachedNow = null;
+      try { cachedNow = JSON.parse(sessionStorage.getItem('manito-q-roster') || 'null'); } catch (e) {}
+      const keep = deedCtx.roster.length ? deedCtx.roster : ((cachedNow && cachedNow.length) ? cachedNow : null);
+      if (keep) {
+        deedCtx.roster = keep;
+        deedCtx.offline = true;
+        renderDeedScreen();
+        return;
+      }
+      deedCtx.roster = [];
+      renderDeedScreen();
+      return;
+    }
+    deedCtx.roster = sheetList;
     if (Array.isArray(res.categories) && res.categories.length) {
       const cats = res.categories.map(function (c) {
         return {
@@ -6547,6 +6772,8 @@ function handleHashOnLoad() {
     if (sm) sm.classList.remove('hidden');
     document.title = '우리 반 마니또 🎁';
     renderHome();
+    // #s=로 연결 정보를 받은 직후, 이 기기에 명단이 비어 있으면 시트에서 바로 불러온다.
+    if (state.integration.exec && state.integration.rcode) pullRosterFromSheet({ silent: true });
     toast('선생님 연결 정보를 이 기기에 저장했어요.', 'ok', 3000);
     setTimeout(function () { openTeacherFlow('deed'); }, 350);
     return true;
@@ -6713,6 +6940,10 @@ function boot() {
     } else {
       appMode = 'main';
       renderHome();
+      // 이 기기에 명단이 비어 있고 시트 연결 정보가 있으면 시트에서 자동으로 불러온다.
+      if (state.integration.exec && state.integration.rcode && !state.students.length) {
+        pullRosterFromSheet({ silent: true });
+      }
     }
   }
   window.addEventListener('hashchange', function () { handleHashOnLoad(); });
