@@ -2724,6 +2724,8 @@ const __manito = {
   encodeGuessItem: encodeGuessItem, splitDeedItems: splitDeedItems, parseTimestamp: parseTimestamp,
   computeShowData: computeShowData, buildAwardsCsvRows: buildAwardsCsvRows, buildDemoShowState: buildDemoShowState,
   pullRosterFromSheet: pullRosterFromSheet, rosterSignature: rosterSignature, cleanSheetRoster: cleanSheetRoster,
+  pullPairsFromSheet: pullPairsFromSheet, autoSavePairsToSheet: autoSavePairsToSheet, syncPairsToSheet: syncPairsToSheet,
+  pairsPayloadFromState: pairsPayloadFromState, pairingsFromSheetPairs: pairingsFromSheetPairs, shouldAutoRestorePairs: shouldAutoRestorePairs,
   DEFAULT_MISSIONS: DEFAULT_MISSIONS, DEFAULT_DEED_CATEGORIES: DEFAULT_DEED_CATEGORIES
 };
 if (typeof globalThis !== 'undefined') globalThis.__manito = __manito;
@@ -2755,7 +2757,8 @@ const teacherState = {
   intStatus: null,
   catEdit: false,
   syncBusy: false,
-  rosterPulling: false
+  rosterPulling: false,
+  pairsPulling: false
 };
 
 /* ------------------------------ 저장 ------------------------------ */
@@ -3263,7 +3266,9 @@ const EXEC_ERRORS = {
   config_missing: '시트 config 탭에 rcode·tkey가 없어요. 시트 config 탭을 확인해 주세요.',
   unknown_student: '시트 명단(roster)에 없는 학생이에요. [명단 올리기]를 먼저 눌러 주세요.',
   empty_roster: '명단이 비어 있어요. 먼저 명단을 만들어 주세요.',
+  empty_pairs: '저장할 짝표가 없어요.',
   empty_deed: '고른 선행이 없어요.',
+  unknown_action: 'Apps Script 서버 코드가 예전 버전이에요. 새 manito-Code-v2.gs로 다시 배포해 주세요.',
   network: '인터넷 연결을 확인해 주세요.',
   bad_response: '서버 응답을 읽지 못했어요. 배포 설정(모든 사용자)을 확인해 주세요.',
   server_error: '서버에서 오류가 났어요. 잠시 뒤 다시 시도해 주세요.'
@@ -3340,7 +3345,11 @@ function renderHome() {
     const b = $('#btnEmptyTeacher');
     if (b) b.addEventListener('click', function () { openTeacherFlow(); });
     const pr = $('#btnHomePullRoster');
-    if (pr) pr.addEventListener('click', function () { pullRosterFromSheet({ force: true }); });
+    if (pr) pr.addEventListener('click', function () {
+      pullRosterFromSheet({ force: true }).then(function (r) {
+        if (r && r.applied && shouldAutoRestorePairs()) pullPairsFromSheet({ silent: true });
+      });
+    });
     return;
   }
   if (!state.pairings) {
@@ -3666,7 +3675,11 @@ function showTeacherScreen() {
   renderTeacher();
   sc.scrollTop = 0;
   if (!state.students.length && state.integration.exec && state.integration.rcode && !teacherState.rosterPulling) {
-    pullRosterFromSheet({ silent: true });
+    pullRosterFromSheet({ silent: true }).then(function () {
+      if (shouldAutoRestorePairs()) pullPairsFromSheet({ silent: true });
+    });
+  } else if (shouldAutoRestorePairs() && !teacherState.pairsPulling) {
+    pullPairsFromSheet({ silent: true });
   }
 }
 
@@ -4160,6 +4173,8 @@ function pairTabHtml() {
       '<button type="button" class="btn btn-coral btn-lg" data-act="run-pair">🎲 매칭 실행</button>' +
     '</div>' +
     '<p class="hint">짝을 새로 뽑으면 지금까지의 <b>확인 기록이 초기화</b>돼요. (이미 확인한 학생이 있으면 다시 확인해야 해요)</p>' +
+    ((state.integration && state.integration.exec && state.integration.tkey)
+      ? '<p class="hint" id="pairAutoSaveHint">💾 짝을 정하거나 바꾸면 시트에 자동 저장됩니다.</p>' : '') +
     resHtml +
     '</section>';
 }
@@ -4194,6 +4209,8 @@ function runPairing(previewOnly) {
   renderTeacher();
   toast('🎉 짝을 정했어요! ' + n + '명', 'ok');
   fireConfetti({ count: 110, power: 12 });
+  // 짝이 바뀌면 시트 pairs 탭에도 조용히 자동 저장 (실패해도 이 기기의 짝표는 그대로)
+  if (state.integration && state.integration.exec && state.integration.tkey) autoSavePairsToSheet();
 }
 
 function addExclusion() {
@@ -4589,11 +4606,12 @@ function deedTabHtml() {
 
     '<section class="card">' +
       '<h2>📤 명단·짝표 시트에 올리기</h2>' +
-      '<p class="hint" style="margin-top:0">학생 QR 화면은 시트 <b>roster</b> 탭의 번호·이름을 읽어요. 명단이나 선행 항목을 바꾸면 꼭 다시 올려 주세요. 새 기기·공용 PC에서는 [⬇️ 시트에서 명단 불러오기]로 시트 명단을 그대로 가져와요.</p>' +
+      '<p class="hint" style="margin-top:0">학생 QR 화면은 시트 <b>roster</b> 탭의 번호·이름을 읽어요. 명단이나 선행 항목을 바꾸면 꼭 다시 올려 주세요. 새 기기·공용 PC에서는 [⬇️ 시트에서 명단 불러오기]로 시트 명단을 그대로 가져와요.<br>짝을 정하면 짝표는 시트 <b>pairs</b> 탭에 자동 저장되고, [⬇️ 시트에서 짝표 불러오기]로 이 기기에 다시 되살려요.</p>' +
       '<div class="row">' +
         '<button type="button" class="btn btn-sky" data-act="pull-roster"' + (teacherState.rosterPulling ? ' disabled' : '') + '>' + (teacherState.rosterPulling ? '⏳ 시트에서 불러오는 중…' : '⬇️ 시트에서 명단 불러오기') + '</button>' +
         '<button type="button" class="btn btn-soft" data-act="sync-roster">⬆️ 명단 올리기 (' + state.students.length + '명)</button>' +
         '<button type="button" class="btn btn-soft" data-act="sync-pairs" ' + (state.pairings ? '' : 'disabled') + '>⬆️ 짝표 백업 (선택)</button>' +
+        '<button type="button" class="btn btn-sky" data-act="pull-pairs"' + (teacherState.pairsPulling ? ' disabled' : '') + '>' + (teacherState.pairsPulling ? '⏳ 짝표 불러오는 중…' : '⬇️ 시트에서 짝표 불러오기') + '</button>' +
       '</div>' +
       shrinkWarn +
       '<p class="hint">' + esc(syncText) + '</p>' +
@@ -4919,10 +4937,7 @@ async function syncPairsToSheet() {
   const it = state.integration;
   if (!it.exec || !it.tkey) { toast('먼저 /exec 주소와 교사 키(tkey)를 넣어 주세요.', 'err'); return; }
   if (!state.pairings) { toast('아직 짝이 없어요.', 'err'); return; }
-  const pairs = sortStudents(state.students).map(function (s) {
-    const t = findStudent(state, state.pairings.map[s.id]);
-    return t ? { no: s.no, name: s.name, targetNo: t.no, targetName: t.name } : null;
-  }).filter(Boolean);
+  const pairs = pairsPayloadFromState();
   teacherState.intStatus = { type: 'info', text: '⏳ 짝표를 백업하고 있어요…' };
   renderTeacher({ keepScroll: true });
   const res = await postExec(it.exec, { action: 'savePairs', tkey: it.tkey, pairs: pairs });
@@ -4941,6 +4956,215 @@ async function syncPairsToSheet() {
     toast('짝표 백업 실패: ' + execErrorText(res), 'err', 3600);
   }
   renderTeacher({ keepScroll: true });
+}
+
+/* ---------- 시트 pairs ↔ 이 기기 짝표 (자동 저장 · 자동 복원) ---------- */
+
+function pairsPayloadFromState() {
+  if (!state.pairings || !state.pairings.map) return [];
+  return sortStudents(state.students).map(function (s) {
+    const t = findStudent(state, state.pairings.map[s.id]);
+    return t ? { no: s.no, name: s.name, targetNo: t.no, targetName: t.name } : null;
+  }).filter(Boolean);
+}
+
+/** 시트의 (번호, 이름)을 이 기기 명단의 학생으로 잠아준다. (번호가 빈 경우에만 이름이 유일할 때 허용) */
+function matchSheetStudent_(no, name) {
+  const noS = String(no == null ? '' : no).trim();
+  const nameS = String(name == null ? '' : name).trim();
+  if (!nameS) return null;
+  let byName = null, nameCount = 0;
+  for (let i = 0; i < state.students.length; i++) {
+    const s = state.students[i];
+    if (String(s.name).trim() !== nameS) continue;
+    nameCount++;
+    if (String(s.no).trim() === noS) return s;
+    byName = s;
+  }
+  if (!noS && nameCount === 1) return byName;
+  return null;
+}
+
+function pairingsFromSheetPairs(rows) {
+  const map = {};
+  const badRows = [];
+  let matched = 0, total = 0;
+  (Array.isArray(rows) ? rows : []).forEach(function (r) {
+    if (!r) return;
+    const name = String(r.name == null ? '' : r.name).trim();
+    const targetName = String(r.targetName == null ? '' : r.targetName).trim();
+    if (!name || !targetName) return;
+    total++;
+    const g = matchSheetStudent_(r.no, name);
+    const t = matchSheetStudent_(r.targetNo, targetName);
+    if (!g || !t) {
+      badRows.push({ no: r.no, name: name, targetNo: r.targetNo, targetName: targetName });
+      return;
+    }
+    map[g.id] = t.id;
+    matched++;
+  });
+  return { map: map, matched: matched, total: total, badRows: badRows };
+}
+
+function inferPairingMode(students, map) {
+  const ids = (students || []).map(function (s) { return s.id; });
+  if (!ids.length) return 'cycle';
+  const seen = {};
+  let cur = ids[0], steps = 0;
+  while (cur && !seen[cur] && steps <= ids.length) { seen[cur] = 1; steps++; cur = map[cur]; }
+  if (cur === ids[0] && steps === ids.length) return 'cycle';
+  return 'random';
+}
+
+function sheetAtToIso(at) {
+  if (at instanceof Date) return isNaN(at.getTime()) ? new Date().toISOString() : at.toISOString();
+  const s = String(at == null ? '' : at).trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':' + (m[6] || '00') + '+09:00';
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+}
+
+function samePairMap(a, b) {
+  if (!a || !b) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (let i = 0; i < ka.length; i++) if (a[ka[i]] !== b[ka[i]]) return false;
+  return true;
+}
+
+/** 자동 복원 조건: 명단은 있고 짝표는 비었는데 교사 키까지 있을 때 */
+function shouldAutoRestorePairs() {
+  const it = state.integration || {};
+  return !!(it.exec && it.tkey && state.students.length > 0 && !state.pairings);
+}
+
+/**
+ * 짝이 정해지거나 바뀔 때마다 시트 pairs 탭에 조용히 자동 저장한다. (tkey 필요)
+ * 실패해도 이 기기의 state.pairings 는 절대 건드리지 않는다.
+ */
+async function autoSavePairsToSheet() {
+  const it = state.integration;
+  if (!it || !it.exec || !it.tkey || !state.pairings) return { ok: false, error: 'no_integration' };
+  const pairs = pairsPayloadFromState();
+  if (!pairs.length) return { ok: false, error: 'empty_pairs' };
+  let res = null;
+  try { res = await postExec(it.exec, { action: 'savePairs', tkey: it.tkey, pairs: pairs }); }
+  catch (e) { res = { ok: false, error: 'network' }; }
+  if (res && res.ok) {
+    it.lastPairsSync = new Date().toISOString();
+    saveState();
+    toast('짝표를 시트에 자동 저장했어요.', 'ok', 2400);
+    return { ok: true, count: pairs.length };
+  }
+  toast('짝표 시트 자동 저장에 실패했어요. [⬆️ 짝표 백업]을 다시 눌러 주세요.', 'err', 4200);
+  return { ok: false, error: (res && res.error) || 'unknown' };
+}
+
+/**
+ * 시트 pairs 탭에서 짝표를 읽어 이 기기로 복원한다. (tkey 필요 · 학생 rcode 로는 불가)
+ * - silent:true(자동): 로컬에 짝표가 없을 때만 복원. 이미 있으면 덮어쓰지 않는다.
+ * - force:true(수동 버튼): 로컬에 짝표가 있으면 확인 모달 후 교체, 없으면 바로 반영.
+ * - unknown_action(구버전 서버)이면 오류로 터지지 않고 재배포 안내만 한다.
+ */
+async function pullPairsFromSheet(opts) {
+  opts = opts || {};
+  const silent = opts.silent === true;
+  if (!silent && !saveIntegrationFromInputs(true)) return { ok: false, error: 'invalid_integration' };
+  const it = state.integration;
+  if (!it.exec || !it.tkey) {
+    if (!silent) {
+      teacherState.intStatus = { type: 'err', text: '❌ Apps Script /exec 주소와 교사 키(tkey)를 먼저 넣어 주세요.' };
+      refreshRosterViews();
+      toast('먼저 Apps Script /exec 주소와 교사 키(tkey)를 넣어 주세요.', 'err', 3200);
+    }
+    return { ok: false, error: 'no_integration' };
+  }
+  if (!state.students.length) {
+    if (!silent) toast('먼저 명단을 불러와 주세요. [⬇️ 시트에서 명단 불러오기]를 누르면 돼요.', 'info', 3200);
+    return { ok: false, error: 'no_roster' };
+  }
+  if (teacherState.pairsPulling) return { ok: false, error: 'busy' };
+  if (silent && state.pairings) return { ok: true, count: 0, applied: false, keptLocal: true };
+  teacherState.pairsPulling = true;
+  if (!silent) teacherState.intStatus = { type: 'info', text: '⏳ 시트에서 짝표를 불러오고 있어요…' };
+  refreshRosterViews();
+  let res = null;
+  try { res = await getExec(it.exec, { action: 'getPairs', tkey: it.tkey }); }
+  catch (e) { res = { ok: false, error: 'network' }; }
+  teacherState.pairsPulling = false;
+  if (res && !res.ok && res.error === 'unknown_action') {
+    const msg = '시트에서 짝표를 불러오려면 새 manito-Code-v2.gs로 Apps Script를 1회 재배포해 주세요.';
+    teacherState.intStatus = { type: 'warn', text: '⚠️ ' + msg };
+    refreshRosterViews();
+    if (!silent) toast(msg, 'info', 4600);
+    return { ok: false, error: 'unknown_action', compat: true };
+  }
+  if (!res || !res.ok) {
+    if (!silent) {
+      const msg = execErrorText(res);
+      teacherState.intStatus = { type: 'err', text: '❌ 시트 짝표를 불러오지 못했어요: ' + msg };
+      refreshRosterViews();
+      toast('짝표를 불러오지 못했어요: ' + msg, 'err', 3800);
+    } else {
+      refreshRosterViews();
+    }
+    return { ok: false, error: (res && res.error) || 'unknown' };
+  }
+  const rows = Array.isArray(res.pairs) ? res.pairs : [];
+  if (!rows.length) {
+    if (!silent) {
+      teacherState.intStatus = { type: 'warn', text: '시트에 저장된 짝표가 없어요. [⬆️ 짝표 백업]으로 먼저 올려 주세요.' };
+      refreshRosterViews();
+      toast('시트에 저장된 짝표가 없어요. [⬆️ 짝표 백업]으로 먼저 올려 주세요.', 'info', 3400);
+    } else {
+      refreshRosterViews();
+    }
+    return { ok: true, count: 0, applied: false };
+  }
+  const built = pairingsFromSheetPairs(rows);
+  const candidate = {
+    mode: inferPairingMode(state.students, built.map),
+    createdAt: sheetAtToIso(res.updatedAt),
+    map: built.map
+  };
+  const valid = built.total > 0 && built.badRows.length === 0 && built.matched === built.total &&
+    pairingsValid({ students: state.students, pairings: candidate });
+  if (!valid) {
+    const msg = '시트 짝표가 이 기기 명단과 맞지 않아 불러오지 않았어요. (명단이 바뀌었을 수 있어요)';
+    teacherState.intStatus = { type: 'warn', text: '⚠️ ' + msg };
+    refreshRosterViews();
+    if (!silent) toast(msg, 'err', 4200);
+    return { ok: false, error: 'mismatch', matched: built.matched, total: built.total };
+  }
+  const count = Object.keys(candidate.map).length;
+  if (state.pairings) {
+    if (silent) {
+      refreshRosterViews();
+      return { ok: true, count: count, applied: false, keptLocal: true };
+    }
+    const prevMap = state.pairings.map;
+    const ok = await modalDialog({
+      emoji: '⬇️',
+      title: '시트 짝표로 바꿀까요?',
+      body: '이 기기에 이미 짝표가 있어요. 시트 짝표 ' + count + '쌍으로 바꿀까요?' +
+        (samePairMap(prevMap, candidate.map) ? '\n(시트 짝표와 같은 내용이에요)' : '\n(바꾸면 지금까지의 확인 기록이 초기화돼요)'),
+      buttons: [
+        { label: '취소', value: false, style: 'btn-ghost' },
+        { label: '시트 짝표로 바꾸기', value: true, style: 'btn-coral' }
+      ]
+    });
+    if (!ok) { refreshRosterViews(); return { ok: true, count: count, applied: false, canceled: true }; }
+  }
+  const sameMap = state.pairings ? samePairMap(state.pairings.map, candidate.map) : false;
+  state.pairings = candidate;
+  if (!sameMap) state.checked = {};
+  saveState();
+  teacherState.intStatus = { type: 'ok', text: '✅ 시트에서 짝표 ' + count + '쌍을 불러왔어요.' };
+  refreshRosterViews();
+  toast(silent ? ('시트에서 짝표 ' + count + '쌍을 자동으로 불러왔어요.') : ('시트에서 짝표 ' + count + '쌍을 불러왔어요.'), 'ok', 3000);
+  return { ok: true, count: count, applied: true };
 }
 
 async function fetchDeeds() {
@@ -5253,9 +5477,15 @@ async function onTeacherClick(e) {
     return;
   }
   if (act === 'ping') { testIntegration(); return; }
-  if (act === 'pull-roster') { pullRosterFromSheet({ force: true }); return; }
+  if (act === 'pull-roster') {
+    pullRosterFromSheet({ force: true }).then(function (r) {
+      if (r && r.applied && shouldAutoRestorePairs()) pullPairsFromSheet({ silent: true });
+    });
+    return;
+  }
   if (act === 'sync-roster') { syncRosterToSheet(); return; }
   if (act === 'sync-pairs') { syncPairsToSheet(); return; }
+  if (act === 'pull-pairs') { pullPairsFromSheet({ force: true }); return; }
   if (act === 'gen-rcode') { const el = $('#intRcode'); if (el) el.value = makeRcode(); toast('새 학생 제출 코드를 만들었어요. [저장]하고 시트 config 탭도 바꿔 주세요.', 'info', 3200); return; }
   if (act === 'gen-tkey') { const el = $('#intTkey'); if (el) el.value = makeTkey(); toast('새 교사 키를 만들었어요. [저장]하고 시트 config 탭도 바꿔 주세요.', 'info', 3200); return; }
   if (act === 'copy-student-link') { const el = $('#studentLinkText'); copyText(el ? el.textContent : ''); return; }
@@ -6773,7 +7003,14 @@ function handleHashOnLoad() {
     document.title = '우리 반 마니또 🎁';
     renderHome();
     // #s=로 연결 정보를 받은 직후, 이 기기에 명단이 비어 있으면 시트에서 바로 불러온다.
-    if (state.integration.exec && state.integration.rcode) pullRosterFromSheet({ silent: true });
+    // 명단이 채워진 직후에는 짝표도 비어 있을 때 시트에서 자동으로 복원한다.
+    if (state.integration.exec && state.integration.rcode) {
+      pullRosterFromSheet({ silent: true }).then(function () {
+        if (shouldAutoRestorePairs()) pullPairsFromSheet({ silent: true });
+      });
+    } else if (shouldAutoRestorePairs()) {
+      pullPairsFromSheet({ silent: true });
+    }
     toast('선생님 연결 정보를 이 기기에 저장했어요.', 'ok', 3000);
     setTimeout(function () { openTeacherFlow('deed'); }, 350);
     return true;
@@ -6941,8 +7178,13 @@ function boot() {
       appMode = 'main';
       renderHome();
       // 이 기기에 명단이 비어 있고 시트 연결 정보가 있으면 시트에서 자동으로 불러온다.
+      // 명단이 이미 있는데 짝표만 비어 있으면 시트에서 짝표를 자동으로 복원한다.
       if (state.integration.exec && state.integration.rcode && !state.students.length) {
-        pullRosterFromSheet({ silent: true });
+        pullRosterFromSheet({ silent: true }).then(function () {
+          if (shouldAutoRestorePairs()) pullPairsFromSheet({ silent: true });
+        });
+      } else if (shouldAutoRestorePairs()) {
+        pullPairsFromSheet({ silent: true });
       }
     }
   }
