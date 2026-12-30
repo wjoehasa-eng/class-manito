@@ -580,6 +580,41 @@ table.data .arrow{ color: var(--coral); font-weight: 900; }
 .winner-plate .w-no{ font-size:15px; font-weight:900; opacity:.75; }
 .winner-plate .w-name{ font-size: clamp(38px, 6.2vw, 64px); font-weight:900; letter-spacing:-.03em; line-height:1.12; }
 .winner-plate .w-detail{ font-size:14.5px; font-weight:800; opacity:.88; margin-top:4px; }
+/* 시상대(1·2·3등) — 가운데 1등이 가장 높고 2등 → 3등 → 1등 순으로 올라온다 */
+.award-stage-card.podium-mode{ padding: clamp(16px, 2.6vw, 30px) clamp(14px, 3vw, 34px); }
+.award-stage-card.podium-mode .award-emoji{ font-size: clamp(36px, 4.4vw, 56px); }
+.award-stage-card.podium-mode .award-group-pill{ margin-top:4px; }
+.award-stage-card.podium-mode .award-title{ margin:8px 0 4px; font-size: clamp(26px, 3.8vw, 42px); }
+.award-stage-card.podium-mode .award-desc{ margin-bottom:10px; font-size: clamp(13.5px, 1.6vw, 16.5px); }
+.award-stage-card.podium-mode .award-stat-badge{ margin-bottom:12px; font-size: clamp(15px, 2vw, 21px); padding:7px 18px; }
+.podium{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items:end; gap: clamp(8px, 1.6vw, 18px); max-width: 720px; margin: 4px auto 0; }
+.podium-slot{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-width:0; animation: podiumRise .52s cubic-bezier(.22,1.25,.36,1) both; animation-delay: var(--rise, 0s); }
+.podium-slot.p2{ --rise: .06s; --ribbon:#5DA9F6; --ribbon2:#3B7FE0; --medal:#E6ECF5; --medal-edge:#98A5BC; --medal-ink:#3D4A61; --block-top:#EEF3FA; --block-bottom:#A9B8CE; --block-ink:#33425A; }
+.podium-slot.p3{ --rise: .36s; --ribbon:#45C48A; --ribbon2:#2FA06C; --medal:#F3B67E; --medal-edge:#C0723A; --medal-ink:#6A3612; --block-top:#F8CEA2; --block-bottom:#D5834A; --block-ink:#5E2F0F; }
+.podium-slot.p1{ --rise: .68s; --ribbon:#FF6B6B; --ribbon2:#E0505C; --medal:#FFD24C; --medal-edge:#E09B1A; --medal-ink:#6B3E00; --block-top:#FFE885; --block-bottom:#F2A81D; --block-ink:#7A4A00; }
+.podium-slot.podium-empty{ visibility:hidden; animation:none; }
+@keyframes podiumRise{ 0%{ opacity:0; transform: translateY(30px) scale(.94); } 100%{ opacity:1; transform:none; } }
+.podium-people{ display:flex; flex-direction:column; align-items:center; width:100%; min-width:0; padding: 0 2px 8px; }
+.podium-crown{ width: clamp(32px, 4vw, 46px); height:auto; margin-bottom:-4px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.3)); }
+.podium-medal{ width: clamp(36px, 4.6vw, 54px); height:auto; display:block; filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+.podium-tie{ margin-top:3px; font-size: clamp(10px, 1.1vw, 12px); font-weight:900; color:#FFE9A8; background: rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); border-radius:999px; padding:1px 9px; }
+.podium-winner{ display:flex; flex-direction:column; align-items:center; min-width:0; width:100%; }
+.podium-winner + .podium-winner{ margin-top:6px; }
+.podium-name{ margin-top:4px; font-size: clamp(18px, 3.4vw, 34px); font-weight:900; letter-spacing:-.02em; line-height:1.15; color:#fff; text-shadow: 0 2px 10px rgba(0,0,0,.45); word-break:keep-all; text-align:center; }
+.podium-slot.tied .podium-name{ font-size: clamp(14.5px, 2.4vw, 24px); }
+.podium-detail{ margin-top:1px; font-size: clamp(10px, 1.15vw, 12.5px); font-weight:700; line-height:1.3; color: rgba(255,255,255,.78); text-align:center; word-break:keep-all; }
+.podium-block{ width:100%; display:flex; flex-direction:column; align-items:center; padding: 10px 4px 8px; border-radius: 16px 16px 10px 10px; color: var(--block-ink); background: linear-gradient(180deg, var(--block-top), var(--block-bottom)); box-shadow: inset 0 -6px 0 rgba(0,0,0,.13), inset 0 3px 0 rgba(255,255,255,.55), 0 10px 22px rgba(0,0,0,.28); }
+.podium-slot.p1 .podium-block{ height: clamp(112px, 14.5vw, 156px); }
+.podium-slot.p2 .podium-block{ height: clamp(84px, 11vw, 120px); }
+.podium-slot.p3 .podium-block{ height: clamp(68px, 8.8vw, 96px); }
+.podium-rank{ font-size: clamp(26px, 3.4vw, 42px); font-weight:900; line-height:1; }
+.podium-val{ margin-top:4px; font-size: clamp(10px, 1.1vw, 12.5px); font-weight:800; line-height:1.2; text-align:center; word-break:keep-all; opacity:.85; }
+.award-sum-card .as-places{ margin-top:8px; display:flex; flex-direction:column; gap:5px; }
+.award-sum-card .as-place{ display:flex; align-items:flex-start; gap:6px; line-height:1.3; }
+.award-sum-card .as-medal{ flex:0 0 auto; font-size:16px; line-height:1.3; }
+.award-sum-card .as-ptext{ flex:1; min-width:0; }
+.award-sum-card .as-pname{ font-size:16px; font-weight:900; color:#fff; }
+.award-sum-card .as-plabel{ font-size:12px; font-weight:700; color:#FFE9A8; white-space:nowrap; }
 .award-extra{ margin: 14px auto 6px; max-width:600px; background: rgba(255,255,255,.1); border-radius:16px; padding:11px 16px; font-size:14.5px; font-weight:800; color:#D7FFF0; line-height:1.5; }
 .award-summary-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap:14px; }
 .award-sum-card{ background: rgba(255,255,255,.09); border:1.5px solid rgba(255,215,106,.35); border-radius:22px; padding:16px; }
@@ -664,7 +699,7 @@ table.data .arrow{ color: var(--coral); font-weight: 900; }
   .student-grid{ grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce){
-  .envelope.waiting, .award-stage-card.drumroll, .relay-card.drumroll{ animation: none; }
+  .envelope.waiting, .award-stage-card.drumroll, .relay-card.drumroll, .podium-slot{ animation: none; }
   *{ scroll-behavior: auto; }
 }
 </style>
@@ -2368,49 +2403,63 @@ function computeShowData(stateObj) {
     };
   }).sort(function (a, b) { return b.count - a.count; });
 
-  // 어워즈 헬퍼
-  function pickMax(fn, minVal) {
-    let best = minVal == null ? 1 : minVal;
-    let winners = [];
-    students.forEach(function (s) {
-      const v = fn(stats[s.id]);
-      if (v > best) { best = v; winners = [stats[s.id]]; }
-      else if (v === best && v >= (minVal == null ? 1 : minVal)) { winners.push(stats[s.id]); }
+  // 어워즈 순위 헬퍼 — 시상대(1·2·3등)용. 동점자는 같은 등수에 나란히 선다.
+  function buildPlaces(entries, maxPlaces) {
+    const limit = maxPlaces || 3;
+    const sorted = entries.filter(function (e) { return e.value > 0; })
+      .sort(function (a, b) { return b.value - a.value; });
+    const places = [];
+    sorted.forEach(function (e) {
+      const last = places.length ? places[places.length - 1] : null;
+      if (last && last.value === e.value) {
+        last.winners.push({ student: e.rec.student, detail: e.detail });
+      } else if (places.length < limit) {
+        places.push({
+          place: places.length + 1,
+          value: e.value,
+          label: e.label != null ? e.label : String(e.value),
+          winners: [{ student: e.rec.student, detail: e.detail }]
+        });
+      }
     });
-    return { value: best, list: winners };
+    return places;
   }
 
   const awards = [];
 
   // 1) 최고의 수호천사상 (선행왕)
   (function () {
-    const res = pickMax(function (r) { return r.deedItemCount; }, 1);
+    const places = buildPlaces(students.map(function (s) {
+      const r = stats[s.id];
+      return { rec: r, value: r.deedItemCount, label: r.deedItemCount + '개 선행', detail: r.deedItemCount + '개 실천 · ' + r.deedRecordCount + '회 기록' };
+    }));
     awards.push({
       id: 'angel', group: '핵심 어워즈', emoji: '👑',
       title: '최고의 수호천사상', subTitle: '선행왕',
       desc: '이번 마니또 기간 동안 가장 많은 비밀 선행을 실천한 친구예요!',
-      available: res.list.length > 0,
-      metricLabel: res.list.length ? ('무려 ' + res.value + '개 선행 실천!') : '선행 기록 없음',
-      winners: res.list.map(function (r) {
-        return { student: r.student, detail: r.deedItemCount + '개 실천 · ' + r.deedRecordCount + '회 기록' };
-      }),
+      available: places.length > 0,
+      metricLabel: places.length ? ('무려 ' + places[0].value + '개 선행 실천!') : '선행 기록 없음',
+      winners: places.length ? places[0].winners : [],
+      places: places,
       extraText: ''
     });
   })();
 
   // 2) 꾸준함의 끝판왕 (성실왕)
   (function () {
-    const res = pickMax(function (r) { return Object.keys(r.daySet).length; }, 1);
-    const maxDays = res.value;
+    const places = buildPlaces(students.map(function (s) {
+      const r = stats[s.id];
+      const days = Object.keys(r.daySet).length;
+      return { rec: r, value: days, label: days + '일 참여', detail: days + '일 참여 · 선행 ' + r.deedItemCount + '개' };
+    }));
     awards.push({
       id: 'steady', group: '핵심 어워즈', emoji: '📅',
       title: '꾸준함의 끝판왕', subTitle: '성실왕',
       desc: '하루에 몰아서 하지 않고 가장 여러 날에 걸쳐 꾸준히 마음을 전했어요!',
-      available: res.list.length > 0,
-      metricLabel: res.list.length ? ('총 ' + maxDays + '일 동안 꾸준히 기록!') : '날짜별 기록 없음',
-      winners: res.list.map(function (r) {
-        return { student: r.student, detail: Object.keys(r.daySet).length + '일 참여 · 선행 ' + r.deedItemCount + '개' };
-      }),
+      available: places.length > 0,
+      metricLabel: places.length ? ('총 ' + places[0].value + '일 동안 꾸준히 기록!') : '날짜별 기록 없음',
+      winners: places.length ? places[0].winners : [],
+      places: places,
       extraText: ''
     });
   })();
@@ -2420,72 +2469,103 @@ function computeShowData(stateObj) {
     const catCountOf = function (r) {
       return Object.keys(r.catCount).filter(function (k) { return k !== '기타' && r.catCount[k] > 0; }).length;
     };
-    const res = pickMax(catCountOf, 2);
-    let tied = res.list;
+    const eligible = students.map(function (s) { return stats[s.id]; })
+      .filter(function (r) { return catCountOf(r) >= 2; });
+    let maxCats = 0;
+    eligible.forEach(function (r) { if (catCountOf(r) > maxCats) maxCats = catCountOf(r); });
+    const topTied = eligible.filter(function (r) { return catCountOf(r) === maxCats; });
+    let tied = topTied;
     // 모두 5개 분야를 다 채웠다면 선행 총 개수로 상위권 좁히기 (동률은 공동 수상 유지)
     if (tied.length > 3) {
       let bestTotal = 0;
       tied.forEach(function (r) { if (r.deedItemCount > bestTotal) bestTotal = r.deedItemCount; });
       tied = tied.filter(function (r) { return r.deedItemCount === bestTotal; });
     }
+    const detailOf = function (r) { return catCountOf(r) + '개 분야 · 선행 ' + r.deedItemCount + '개'; };
+    const places = [];
+    if (tied.length) {
+      places.push({
+        place: 1, value: maxCats, label: maxCats + '개 분야',
+        winners: tied.map(function (r) { return { student: r.student, detail: detailOf(r) }; })
+      });
+      const rest = eligible.filter(function (r) {
+        return tied.indexOf(r) < 0 && catCountOf(r) < maxCats;
+      }).sort(function (a, b) {
+        return catCountOf(b) - catCountOf(a) || b.deedItemCount - a.deedItemCount;
+      });
+      rest.forEach(function (r) {
+        const v = catCountOf(r);
+        const last = places[places.length - 1];
+        if (last.value === v) last.winners.push({ student: r.student, detail: detailOf(r) });
+        else if (places.length < 3) places.push({ place: places.length + 1, value: v, label: v + '개 분야', winners: [{ student: r.student, detail: detailOf(r) }] });
+      });
+    }
     awards.push({
       id: 'allrounder', group: '핵심 어워즈', emoji: '🌈',
       title: '올라운더 천사상', subTitle: '만능왕',
       desc: '인사·정리·나눔·응원·급식 등 다양한 분야를 골고루 실천했어요!',
       available: tied.length > 0,
-      metricLabel: tied.length ? (cats.length + '개 분야 중 ' + res.value + '개 분야 섭렵!') : '2개 분야 이상 기록 없음',
+      metricLabel: tied.length ? (cats.length + '개 분야 중 ' + maxCats + '개 분야 섭렵!') : '2개 분야 이상 기록 없음',
       winners: tied.map(function (r) {
-        return { student: r.student, detail: catCountOf(r) + '개 분야 · 선행 ' + r.deedItemCount + '개' };
+        return { student: r.student, detail: detailOf(r) };
       }),
+      places: places,
       extraText: ''
     });
   })();
 
   // 4) 섬세한 작가상
   (function () {
-    const res = pickMax(function (r) { return r.noteCount; }, 1);
+    const places = buildPlaces(students.map(function (s) {
+      const r = stats[s.id];
+      return { rec: r, value: r.noteCount, label: '메모 ' + r.noteCount + '건', detail: '기타 메모 ' + r.noteCount + '건 작성' };
+    }));
     awards.push({
       id: 'writer', group: '핵심 어워즈', emoji: '✍️',
       title: '섬세한 작가상', subTitle: '정성 메모왕',
       desc: '기본 항목 외에 직접 쓴 ‘기타 메모’로 마음을 세심하게 남겼어요!',
-      available: res.list.length > 0,
-      metricLabel: res.list.length ? ('직접 쓴 메모 무려 ' + res.value + '건!') : '기타 메모 기록 없음',
-      winners: res.list.map(function (r) {
-        return { student: r.student, detail: '기타 메모 ' + r.noteCount + '건 작성' };
-      }),
+      available: places.length > 0,
+      metricLabel: places.length ? ('직접 쓴 메모 무려 ' + places[0].value + '건!') : '기타 메모 기록 없음',
+      winners: places.length ? places[0].winners : [],
+      places: places,
       extraText: ''
     });
   })();
 
   // 5) 아침 햇살상 (얼리버드)
   (function () {
-    const res = pickMax(function (r) { return r.earlyCount; }, 1);
+    const places = buildPlaces(students.map(function (s) {
+      const r = stats[s.id];
+      return { rec: r, value: r.earlyCount, label: '아침 ' + r.earlyCount + '회', detail: '오전 5~9시 기록 ' + r.earlyCount + '회' };
+    }));
     awards.push({
       id: 'earlybird', group: '핵심 어워즈', emoji: '🌅',
       title: '아침 햇살상', subTitle: '얼리버드',
       desc: '오전 9시 전, 이른 아침부터 부지런히 비밀 선행을 실천했어요!',
-      available: res.list.length > 0,
-      metricLabel: res.list.length ? ('아침 9시 전 선행 ' + res.value + '회!') : '오전 9시 전 기록 없음',
-      winners: res.list.map(function (r) {
-        return { student: r.student, detail: '오전 5~9시 기록 ' + r.earlyCount + '회' };
-      }),
+      available: places.length > 0,
+      metricLabel: places.length ? ('아침 9시 전 선행 ' + places[0].value + '회!') : '오전 9시 전 기록 없음',
+      winners: places.length ? places[0].winners : [],
+      places: places,
       extraText: ''
     });
   })();
 
   // 6) 분야별 스페셜 왕
   cats.forEach(function (c, ci) {
-    const res = pickMax(function (r) { return r.catCount[c.name] || 0; }, 1);
+    const places = buildPlaces(students.map(function (s) {
+      const r = stats[s.id];
+      const v = r.catCount[c.name] || 0;
+      return { rec: r, value: v, label: c.name + ' ' + v + '개', detail: c.name + ' ' + v + '개 실천' };
+    }));
     const kingTitle = CATEGORY_KING_TITLES[c.name] || (c.name + '왕');
     awards.push({
       id: 'cat_' + ci, group: '분야별 스페셜', emoji: c.emoji,
       title: kingTitle, subTitle: c.name + ' 분야 1등',
       desc: '‘' + c.name + '’ 분야에서 가장 빛나는 활약을 보여준 친구예요!',
-      available: res.list.length > 0,
-      metricLabel: res.list.length ? (c.name + ' 선행 ' + res.value + '개!') : (c.name + ' 기록 없음'),
-      winners: res.list.map(function (r) {
-        return { student: r.student, detail: c.name + ' ' + (r.catCount[c.name] || 0) + '개 실천' };
-      }),
+      available: places.length > 0,
+      metricLabel: places.length ? (c.name + ' 선행 ' + places[0].value + '개!') : (c.name + ' 기록 없음'),
+      winners: places.length ? places[0].winners : [],
+      places: places,
       extraText: ''
     });
   });
@@ -2500,26 +2580,43 @@ function computeShowData(stateObj) {
         if (am !== bm) return am - bm;
         return a.firstCorrect.attempt - b.firstCorrect.attempt;
       });
-    const earliest = detectives.length ? detectives[0] : null;
-    const earliestMs = earliest && earliest.firstCorrect.ts.valid ? earliest.firstCorrect.ts.ms : null;
-    const topWinners = earliest ? detectives.filter(function (r) {
-      if (earliestMs != null && r.firstCorrect.ts.valid) return r.firstCorrect.ts.ms === earliestMs;
-      return r.student.id === earliest.student.id;
-    }) : [];
-    const others = detectives.filter(function (r) {
-      return !topWinners.some(function (w) { return w.student.id === r.student.id; });
+    const groupKeyOf = function (r) {
+      const fc = r.firstCorrect;
+      return fc.ts.valid ? ('t' + fc.ts.ms) : ('id' + r.student.id);
+    };
+    const detailOf = function (r) {
+      const fc = r.firstCorrect;
+      return (fc.ts.valid ? (fc.ts.shortLabel + ' 적중') : (fc.attempt + '번째 적중')) + ' · 진짜 마니또 간파!';
+    };
+    const places = [];
+    detectives.forEach(function (r) {
+      const fc = r.firstCorrect;
+      const key = groupKeyOf(r);
+      const last = places.length ? places[places.length - 1] : null;
+      if (last && last.key === key) {
+        last.winners.push({ student: r.student, detail: detailOf(r) });
+      } else if (places.length < 3) {
+        places.push({
+          place: places.length + 1,
+          key: key,
+          value: detectives.length - places.length,
+          label: fc.ts.valid ? (fc.ts.shortLabel + ' 적중') : (fc.attempt + '번째 적중'),
+          winners: [{ student: r.student, detail: detailOf(r) }]
+        });
+      }
     });
+    const podiumIds = {};
+    places.forEach(function (p) { p.winners.forEach(function (w) { podiumIds[w.student.id] = 1; }); });
+    const others = detectives.filter(function (r) { return !podiumIds[r.student.id]; });
     awards.push({
       id: 'detective', group: '추측 투표 어워즈', emoji: '🔍',
       title: '명탐정 코난상', subTitle: '최고의 촉',
       desc: '나에게 몰래 선행해 준 진짜 마니또를 가장 먼저 정확히 맞혔어요!',
-      available: topWinners.length > 0,
-      metricLabel: topWinners.length ? ('총 ' + detectives.length + '명 정답 중 가장 빠른 추리!') : (totalGuesses ? '아직 정답자가 없어요' : '추측 기록 없음'),
-      winners: topWinners.map(function (r) {
-        const lbl = r.firstCorrect.ts.valid ? (r.firstCorrect.ts.shortLabel + ' 적중') : (r.firstCorrect.attempt + '번째 적중');
-        return { student: r.student, detail: lbl + ' · 진짜 마니또 간파!' };
-      }),
-      extraText: others.length ? ('함께 정답을 맞힌 명탐정들: ' + others.map(function (r) { return r.student.no + '번 ' + r.student.name; }).join(', ')) : ''
+      available: places.length > 0,
+      metricLabel: places.length ? ('총 ' + detectives.length + '명 정답 중 가장 빠른 추리!') : (totalGuesses ? '아직 정답자가 없어요' : '추측 기록 없음'),
+      winners: places.length ? places[0].winners : [],
+      places: places,
+      extraText: others.length ? ('그 밖에 정답을 맞힌 명탐정들: ' + others.map(function (r) { return r.student.no + '번 ' + r.student.name; }).join(', ')) : ''
     });
   })();
 
@@ -2536,38 +2633,37 @@ function computeShowData(stateObj) {
     }
     let cands = spyCandidates(2);
     if (!cands.length) cands = spyCandidates(1);
-    let bestItems = 0, winners = [];
-    cands.forEach(function (r) {
-      if (r.deedItemCount > bestItems) { bestItems = r.deedItemCount; winners = [r]; }
-      else if (r.deedItemCount === bestItems) { winners.push(r); }
-    });
+    const places = buildPlaces(cands.map(function (r) {
+      const t = byId[pairMap[r.student.id]];
+      return { rec: r, value: r.deedItemCount, label: '선행 ' + r.deedItemCount + '개 · 들킨 횟수 0번', detail: '선행 ' + r.deedItemCount + '개 · ' + (t ? t.name : '친구') + '에게 완전 은신!' };
+    }));
     awards.push({
       id: 'spy', group: '추측 투표 어워즈', emoji: '🕶️',
       title: '완벽한 007 스파이상', subTitle: '완전 범죄상',
       desc: '열심히 몰래 선행했는데도 받는 친구가 끝까지 전혀 눈치채지 못했어요!',
-      available: winners.length > 0,
-      metricLabel: winners.length ? ('선행 ' + bestItems + '개, 들킨 횟수 0번!') : '조건 충족 스파이 없음',
-      winners: winners.map(function (r) {
-        const t = byId[pairMap[r.student.id]];
-        return { student: r.student, detail: '선행 ' + r.deedItemCount + '개 · ' + (t ? t.name : '친구') + '에게 완전 은신!' };
-      }),
+      available: places.length > 0,
+      metricLabel: places.length ? ('선행 ' + places[0].value + '개, 들킨 횟수 0번!') : '조건 충족 스파이 없음',
+      winners: places.length ? places[0].winners : [],
+      places: places,
       extraText: ''
     });
   })();
 
   // 9) 억울한 용의자상 (최다 오해상)
   (function () {
-    const res = pickMax(function (r) { return r.wrongVotesReceived; }, 1);
+    const places = buildPlaces(students.map(function (s) {
+      const r = stats[s.id];
+      const acc = Object.keys(r.accusedBySet).length;
+      return { rec: r, value: r.wrongVotesReceived, label: '오해 ' + r.wrongVotesReceived + '표', detail: '오해 ' + r.wrongVotesReceived + '표 (' + acc + '명이 지목)' };
+    }));
     awards.push({
       id: 'suspect', group: '추측 투표 어워즈', emoji: '😅',
       title: '억울한 용의자상', subTitle: '최다 오해상',
       desc: '진짜 마니또가 아닌데도 평소에 워낙 다정해서 친구들에게 가장 많이 지목됐어요!',
-      available: res.list.length > 0,
-      metricLabel: res.list.length ? ('총 ' + res.value + '표 의심! (친절함 오해 지수 폭발)') : '오해 투표 없음',
-      winners: res.list.map(function (r) {
-        const acc = Object.keys(r.accusedBySet).length;
-        return { student: r.student, detail: '오해 ' + r.wrongVotesReceived + '표 (' + acc + '명이 지목)' };
-      }),
+      available: places.length > 0,
+      metricLabel: places.length ? ('총 ' + places[0].value + '표 의심! (친절함 오해 지수 폭발)') : '오해 투표 없음',
+      winners: places.length ? places[0].winners : [],
+      places: places,
       extraText: ''
     });
   })();
@@ -6422,6 +6518,65 @@ function renderShowBrief(main) {
     '</div>';
 }
 
+function podiumCrownSvg() {
+  return '<svg class="podium-crown" viewBox="0 0 72 52" aria-hidden="true">' +
+    '<path d="M9 40 L5 15 L22 28 L36 7 L50 28 L67 15 L63 40 Z" fill="#FFD24C" stroke="#F0A500" stroke-width="3" stroke-linejoin="round"/>' +
+    '<rect x="9" y="40" width="54" height="8" rx="4" fill="#F5A623"/>' +
+    '<circle cx="36" cy="7" r="4.5" fill="#FF7A9A"/>' +
+    '<circle cx="5" cy="15" r="3.6" fill="#6FD3FF"/>' +
+    '<circle cx="67" cy="15" r="3.6" fill="#8DE38D"/>' +
+    '<circle cx="36" cy="29" r="4" fill="#FF7A9A"/>' +
+  '</svg>';
+}
+
+function podiumMedalSvg(place) {
+  return '<svg class="podium-medal" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M17 3 h12 l7 21 -10 4 z" fill="var(--ribbon)"/>' +
+    '<path d="M47 3 h-12 l-7 21 10 4 z" fill="var(--ribbon2)"/>' +
+    '<circle cx="32" cy="41" r="20" fill="var(--medal)" stroke="var(--medal-edge)" stroke-width="3"/>' +
+    '<circle cx="32" cy="41" r="14" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"/>' +
+    '<text x="32" y="49" text-anchor="middle" font-size="22" font-weight="900" fill="var(--medal-ink)">' + place.place + '</text>' +
+  '</svg>';
+}
+
+function podiumSlotHtml(place) {
+  if (!place) return '<div class="podium-slot podium-empty" aria-hidden="true"></div>';
+  const tied = place.winners.length > 1;
+  const winnersHtml = place.winners.map(function (w) {
+    return '<div class="podium-winner"><div class="podium-name">' + esc(w.student.name) + '</div>' +
+      '<div class="podium-detail">' + esc(w.detail) + '</div></div>';
+  }).join('');
+  return '<div class="podium-slot p' + place.place + (tied ? ' tied' : '') + '">' +
+    '<div class="podium-people">' +
+      (place.place === 1 ? podiumCrownSvg() : '') +
+      podiumMedalSvg(place) +
+      (tied ? '<div class="podium-tie">공동 ' + place.place + '등</div>' : '') +
+      winnersHtml +
+    '</div>' +
+    '<div class="podium-block">' +
+      '<div class="podium-rank">' + place.place + '</div>' +
+      '<div class="podium-val">' + esc(place.label || '') + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function podiumHtml(aw) {
+  const places = aw.places || [];
+  if (!places.length) {
+    // 안전 폴백: 순위 데이터가 없으면 예전 수상자 카드로 보여 준다.
+    const plates = (aw.winners || []).map(function (w) {
+      return '<div class="winner-plate"><div class="w-no">' + esc(w.student.no) + '번</div><div class="w-name">' + esc(w.student.name) + '</div><div class="w-detail">' + esc(w.detail) + '</div></div>';
+    }).join('');
+    return '<div class="award-winners">' + plates + '</div>';
+  }
+  const byPlace = {};
+  places.forEach(function (p) { byPlace[p.place] = p; });
+  // 2등 → 3등 → 1등 순으로 가운데 1등이 가장 높은 시상대
+  return '<div class="podium" aria-label="' + esc(aw.title) + ' 시상대">' +
+    podiumSlotHtml(byPlace[2]) + podiumSlotHtml(byPlace[1]) + podiumSlotHtml(byPlace[3]) +
+  '</div>';
+}
+
 function renderShowAwards(main) {
   const list = activeAwardsList();
   if (!list.length) {
@@ -6432,10 +6587,19 @@ function renderShowAwards(main) {
 
   if (showCtx.awardSummary) {
     const cards = list.map(function (a) {
-      const names = a.winners.map(function (w) { return w.student.no + '번 ' + w.student.name; }).join(', ');
+      const placeList = (a.places && a.places.length)
+        ? a.places
+        : [{ place: 1, label: '', winners: a.winners }];
+      const placeLines = placeList.map(function (p) {
+        const medal = p.place === 1 ? '🥇' : (p.place === 2 ? '🥈' : '🥉');
+        const names = p.winners.map(function (w) { return w.student.no + '번 ' + w.student.name; }).join(', ');
+        return '<div class="as-place"><span class="as-medal">' + medal + '</span>' +
+          '<span class="as-ptext"><span class="as-pname">' + esc(names) + '</span>' +
+          (p.label ? ' <span class="as-plabel">' + esc(p.label) + '</span>' : '') + '</span></div>';
+      }).join('');
       return '<div class="award-sum-card">' +
         '<div class="as-head"><span>' + esc(a.emoji) + '</span><span>' + esc(a.title) + '</span></div>' +
-        '<div class="as-winners">' + esc(names) + '</div>' +
+        '<div class="as-places">' + placeLines + '</div>' +
         '<div class="as-metric">' + esc(a.metricLabel) + '</div>' +
       '</div>';
     }).join('');
@@ -6468,12 +6632,9 @@ function renderShowAwards(main) {
 
   let centerBody = '';
   if (isRevealed) {
-    const plates = aw.winners.map(function (w) {
-      return '<div class="winner-plate"><div class="w-no">' + esc(w.student.no) + '번</div><div class="w-name">' + esc(w.student.name) + '</div><div class="w-detail">' + esc(w.detail) + '</div></div>';
-    }).join('');
-    centerBody = '<div class="award-winners">' + plates + '</div>' +
+    centerBody = podiumHtml(aw) +
       (aw.extraText ? '<div class="award-extra">🌟 ' + esc(aw.extraText) + '</div>' : '') +
-      '<div style="margin-top:22px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap">' +
+      '<div style="margin-top:14px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap">' +
         (showCtx.awardIdx < list.length - 1
           ? '<button type="button" class="btn btn-gold-stage" data-show="award-next">다음 시상 →</button>'
           : '<button type="button" class="btn btn-gold-stage" data-show="award-summary">🎊 전체 수상 결과 보기</button>') +
@@ -6490,7 +6651,7 @@ function renderShowAwards(main) {
 
   main.innerHTML =
     '<div class="award-dots">' + dots + '</div>' +
-    '<div class="award-stage-card ' + (isDrum ? 'drumroll' : (isRevealed ? 'revealed' : '')) + '">' +
+    '<div class="award-stage-card ' + (isDrum ? 'drumroll' : (isRevealed ? 'revealed podium-mode' : '')) + '">' +
       '<div class="award-emoji">' + esc(aw.emoji) + '</div>' +
       '<div><span class="award-group-pill">' + esc(aw.group) + ' · ' + (showCtx.awardIdx + 1) + ' / ' + list.length + '</span></div>' +
       '<h1 class="award-title">' + esc(aw.title) + '</h1>' +
